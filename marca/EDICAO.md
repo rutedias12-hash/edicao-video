@@ -31,3 +31,10 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-11-29 — Hisense — plano falado "cinematográfico/sensual": cor quente suave, brilho difuso leve, vinheta, aproximação lenta por plano;
+  legendas de cinema (frase inteira, itálico, terço de baixo) SEM sombra nem gradiente por trás.
+2026-11-29 — Hisense — B-roll dinâmico: sem o som original, planos acelerados (~1,7×) com aproximação; MAS planos de alguém
+  a andar/transportar algo ficam em tempo real. Stop motion: ~0,45–0,5 s por posição (mais rápido não gostou).
+2026-11-29 — Hisense — clipes horizontais em tríptico (3 painéis a cair de cima, em cascata, por cima do plano anterior).
+2026-11-29 — Hisense — voz-off no B-roll sem pausas nem silêncios; música ao longo do vídeo todo, por baixo da voz.
+  A ordem dos planos é a da Rute (história), não reordenar só para coincidir com a voz.
