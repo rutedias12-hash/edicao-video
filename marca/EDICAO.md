@@ -31,3 +31,9 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-02 — compras de supermercado — formato "quanto é que eu gastei no supermercado": máx. 1 min, só as compras
+  (nada de conversa à volta), ligeiramente acelerado (1,15×); a Rute diz só o nome de cada compra, palavras inteiras e sem
+  silêncios (cortar pelas palavras do ElevenLabs, nunca a olho); quantidades no ecrã para tudo (as que ela não diz vêm da
+  fatura/da lista dela); rótulos em tons claros (números Champagne, nomes Winter White) porque a cozinha é clara;
+  começa logo na 1.ª palavra; no total, recorte da fatura (sem dados pessoais) a metade do tamanho, ao lado dela, com som
+  de caixa registadora; valor fora de cima de coisas importantes; sem @ no fim.
