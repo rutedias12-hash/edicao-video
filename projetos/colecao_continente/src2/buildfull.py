@@ -2,7 +2,7 @@ import sys, os, json, subprocess, re, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from edl_full import EDL, VO, SUBS, LAB, TITLES
-R='/tmp/claude-0/coleccao'; B=R+'/build5'; os.makedirs(B+'/p',exist_ok=True)
+R='/tmp/claude-0/coleccao'; B=R+'/build6'; os.makedirs(B+'/p',exist_ok=True)
 OUT=sys.argv[1]
 K=2 if os.environ.get('K')=='2' else 1
 W,H=1080*K,1920*K; FPS=30
