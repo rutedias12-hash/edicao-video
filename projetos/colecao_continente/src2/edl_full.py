@@ -42,10 +42,9 @@ seg([('8903',17.70,20.66,'Esta tem o tamanho perfeito para aquele pãozinho de f
 own('8907',1.45,5.62)
 br('8926',4.6,1.0)
 seg([('8899',15.58,17.04,'Não têm PFAS'),('8899',17.06,20.86,'e aguentam todos uma temperatura máxima de 250 graus')],
-    [('8932',1.9),('8919',10.0),('8922',2.0),('8932',4.0)])
+    [('8919',10.0),('8922',2.0),('8932',4.0)])
 seg([('8934',4.58,6.34,'A melhor parte é que por cada 20 €'),('8934',6.34,7.56,'em compras no Continente,'),('8934',7.56,8.90,'vocês recebem um selo'),('8934',8.90,10.95,'que depois podem usar para'),('8934',16.52,17.52,'obter esta coleção')],
-    [('8849',0.0),('8855',1.6),('8851',0.2),('8935',3.8),('8937',0.4),('8938',3.6)])
-own('8942',0.90,2.16)
+    [('8935',3.8),('8937',0.4),('8938',3.6),('8942',0.9),('8849',0.0),('8855',1.6),('8851',0.2)])
 own('8936',21.36,24.72)
 SUBS=[('8868',0.04,1.36,'Uma das coisas que nós temos'),('8868',1.36,3.10,'mais dificuldade em organizar'),('8868',3.10,4.42,'são os pequenos-almoços'),
       ('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para comer melhor'),('8801',1.66,2.52,'vocês precisavam'),('8801',2.52,3.50,'ter mais trabalho?'),
@@ -53,7 +52,6 @@ SUBS=[('8868',0.04,1.36,'Uma das coisas que nós temos'),('8868',1.36,3.10,'mais
       ('8806',3.38,4.92,'e é tudo feito no forno para,'),
             ('8881',0.00,1.50,'Uma coisa que deixámos mesmo'),('8881',1.50,3.16,'de comprar no supermercado foi granola'),
       ('8907',1.45,3.60,'Por último, mas não menos importante,'),('8907',3.60,5.62,'vamos aos clássicos, madalenas de laranja'),
-      ('8942',0.90,2.16,'isto não agarra mesmo'),
       ('8936',21.36,23.30,'E lembrem-se que a melhor forma de cozinhar'),('8936',23.30,24.72,'é ao nosso jeito')]
 LAB=[('8815','FORMA PARA FRANGO'),('8825','FORMA DESMONTÁVEL'),('8873','FORMA DE MUFFINS'),('8900','FORMA RETANGULAR'),('8903','FORMA DE BOLO INGLÊS'),('8926','FORMA AOS QUADRADINHOS')]
 TITLES=[('frango assado','8808','8815'),('torta de batata','8825','8839'),('mini hambúrgueres','8873','8875'),('granola','8883','8900'),('pão de forma','8903','8903'),('madalenas','8907','8907')]
