@@ -48,7 +48,7 @@ own('8868',17.08,18.82)
 seg([('8872',10.12,11.52,'vão ficar mini hambúrgueres')],
     [('8873',3.2),('8875',4.3),('8877',25.5),('8880',2.2)],minp=0.42)
 # granola
-own('8881',0.00,3.16)
+own('8881',2.50,3.16)
 STOP=[('8883',1.0,0.52,0.60),('8883',10.0,0.52,0.60),('8884',8.0,0.52,0.60),('8886',6.5,0.50,0.66),('8886',14.0,0.50,0.66),('8887',5.5,0.50,0.66),('8888',9.0,0.50,0.66),('8892',15.0,0.50,0.64)]
 seg([('8881',3.96,5.72,'E eu vou aproveitar para fazer'),('8881',6.72,7.52,'a da semana')],[('8883',0.0,{'stop':STOP})])
 seg([('8897',19.82,22.62,'Vou usar aqui esta forma, também da coleção Continente')],
@@ -74,9 +74,9 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
       ('8824',2.70,3.86,'torta de batata'),
       ('8829',13.10,15.50,'vamos usar a forma desmontável'),
       ('8868',17.08,18.82,'vou usar esta forminha de muffins'),
-      ('8881',0.00,1.50,'Uma coisa que deixámos mesmo'),('8881',1.50,3.16,'de comprar no supermercado foi granola'),
+      ('8881',2.50,3.16,'granola'),
       ('8903',1.80,3.00,'Vocês não amam pão de forma?'),('8903',12.60,13.82,'uma forma de bolo inglês'),
       ('8908',0.24,1.80,'Para esta receita vamos utilizar'),('8908',1.80,3.40,'esta aqui aos quadradinhos'),
       ('8936',52.36,53.20,'E lembrem-se,'),('8936',53.20,55.66,'a melhor forma é cozinhar ao nosso jeito')]
 LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
-TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola','8881','8881'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
+TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola de coco e limão','8881','8900'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
