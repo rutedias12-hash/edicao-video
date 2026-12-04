@@ -80,5 +80,5 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
       ('8907',1.50,3.02,'Por último, mas não menos importante,'),
       ('8908',0.24,1.80,'Para esta receita vamos utilizar'),('8908',1.80,3.40,'esta aqui aos quadradinhos'),
       ('8936',52.36,53.20,'E lembrem-se,'),('8936',53.20,55.66,'a melhor forma é cozinhar ao nosso jeito')]
-LAB=[('8815',3.0,'FORMA PARA FRANGO'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
+LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
 TITLES=[('frango assado','8814','8815'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola','8881','8881'),('pão de forma','8903','8903'),('madalenas','8907','8907')]
