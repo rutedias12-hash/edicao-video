@@ -132,17 +132,17 @@ def pick(reg,dark_first=False):
     cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
     return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    b=pick(reg); h=max([BURG,CHAMP],key=lambda c:worst(c,reg))
-    return h if worst(h,reg)>=0.8*worst(b,reg) else b
+    return max([BURG,ESP,WW,CHAMP],key=lambda c:worst(c,reg)+(0.3 if c==BURG else 0))
 def bloco(t0,t1,n,txt):
-    c=ONE[n]; nm=text_img(txt,fRec,WW,0.03)
-    th=int(46*K); gap=int(28*K); top=int(1490*K)-(th+gap+c.height)
+    c=ONE[n] if n else Image.new('RGBA',(1,1),(0,0,0,0)); nm=text_img(txt,fRec,WW,0.03)
+    th=int(46*K); gap=int(28*K) if n else 0; top=int(1490*K)-(th+gap+c.height)
     reg=frame_rgb(t0+0.5)[top:top+th+int(8*K),W//2-nm.width//2:W//2+nm.width//2].reshape(-1,3); Lm=lum(reg)
     col=max([WW,ESP],key=lambda cc:min(cr(lum(cc[:3]),np.percentile(Lm,q)) for q in (15,50,85)))
     nm=text_img(txt,fRec,col,0.03)
     lay=Image.new('RGBA',(max(nm.width,c.width),th+gap+c.height),(0,0,0,0))
     lay.alpha_composite(nm,((lay.width-nm.width)//2,th-nm.height)); lay.alpha_composite(c,((lay.width-c.width)//2,th+gap))
-    add(t0,t1,lay,W//2,top,'ma'); CLK.append(t0); BLK.append((t0,t1,top+lay.height))
+    add(t0,t1,lay,W//2,top,'ma'); BLK.append((t0,t1,top+lay.height))
+    if n: CLK.append(t0)
     print('cartão',txt,'cor','branco' if col==WW else 'espresso')
 for cd in CARDS:
     c,src,n,txt=cd[:4]
@@ -161,10 +161,9 @@ def promo(gy):
     return box
 g0,g1=first(GRID[0])+0.25,first(GRID[1])
 cw,chh=SMALL['bundt'].size; gp=int(18*K); gx=W//2-(3*cw+2*gp)//2
-bx=promo(0); totH=bx.height+int(24*K)+2*chh+gp; by=int(1490*K)-totH; gy=by+bx.height+int(24*K); BLK.append((g0,g1,0))
-add(g0,g1,bx,W//2,by,'ma')
-for i,n in enumerate(ORDER):
-    ti=g0+0.1+i*0.18; add(ti,g1,SMALL[n],gx+(i%3)*(cw+gp),gy+(i//3)*(chh+gp)); CLK.append(ti)
+# sem imagens dos produtos: fica só a caixa dos selos, no terço inferior
+bx=promo(0); by=int(1490*K)-bx.height; BLK.append((g0,g1,0))
+add(g0,g1,bx,W//2,by,'ma'); CLK.append(g0)
 TEC=[]
 # 'coleção Continente' na voz: COLEÇÃO em máquina de escrever + nome CONTINENTE por baixo, em cima ao centro (como no story)
 fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,int(LOGO.height*LWc/LOGO.width)),Image.LANCZOS)

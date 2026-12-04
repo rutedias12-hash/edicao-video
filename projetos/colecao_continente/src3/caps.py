@@ -1,6 +1,6 @@
 # legendas dinâmicas: palavra a palavra, em blocos de 1-3 palavras, posições variadas (atrás dela com recorte, laterais, frente)
 import re as _re, glob as _glob
-KEY={'250graus','antiaderentes','pfas','250','graus','20','€','selo','selos','coleção','continente','bundt','desmontável','muffins','bolo','inglês',
+KEY={'250graus','granoladecocoelimão','antiaderentes','pfas','250','graus','20','€','selo','selos','coleção','continente','bundt','desmontável','muffins','bolo','inglês',
      'quadradinhos','granola','madalenas','hambúrgueres','torta','batata','frango','pão','utensílios','certos','curiosa','feito','gordura','clássicos','laranja','jeito','trabalho'}
 def norm(w): return _re.sub(r'[^\wà-ü€]','',w.lower())
 _TW={}; _TT={}
@@ -31,8 +31,8 @@ for p in sorted(_glob.glob('/tmp/claude-0/coleccao/seg/m_*.mp4')):
 def masked(t0,t1): return any(m0<=t0 and t0+0.5<=m0+dur for m0,dur in MSKD)
 def mend(t0): return next(m0+dur for m0,dur in MSKD if m0<=t0<=m0+dur)
 MSKD=[(m0,float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p],capture_output=True,text=True).stdout)) for m0,p in MSK]
-fBig=font('Montserrat-Black.ttf',150); fSide=font('Montserrat-SemiBold.ttf',90); fSideK=font('Montserrat-Black.ttf',112)
-fFr=font('Montserrat-Medium.ttf',74); fFrK=font('Montserrat-Black.ttf',86)
+fBig=font('Montserrat-Black.ttf',150); fSide=font('Montserrat-SemiBold.ttf',96); fSideK=font('Montserrat-Black.ttf',116)
+fFr=font('Montserrat-SemiBold.ttf',84); fFrK=font('Montserrat-Black.ttf',96)
 SAFE_T,SAFE_B,SAFE_L,SAFE_R=int(230*K),int(1490*K),int(70*K),int(950*K)
 def worst(col,reg):
     Lm=lum(reg.reshape(-1,3)); c=lum(col[:3]); return min(cr(c,np.percentile(Lm,q)) for q in (15,50,85))
@@ -40,8 +40,7 @@ def pick(reg,dark_first=False):
     cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
     return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    b=pick(reg); h=max([BURG,CHAMP],key=lambda c:worst(c,reg))
-    return h if worst(h,reg)>=0.8*worst(b,reg) else b
+    return max([BURG,ESP,WW,CHAMP],key=lambda c:worst(c,reg)+(0.3 if c==BURG else 0))
 LB=[]; USED=set(); GW=(g0,g1)
 def headtop(t):
     for m0,p in MSK:
@@ -54,10 +53,11 @@ def chunks(words):
     ws=[]
     for t,w in words:
         if ws and norm(ws[-1][1])=='250' and norm(w)=='graus': ws[-1]=(ws[-1][0],'250 graus')
+        elif w=='granola' and len(words)==1: ws.append((t,'granola de coco e limão'))
         else: ws.append((t,w))
     out=[]; cur=[]
     for t,w in ws:
-        if w=='250 graus':
+        if w in ('250 graus','granola de coco e limão'):
             if cur: out.append(cur); cur=[]
             out.append([(t,w)]); continue
         cur.append((t,w))
@@ -78,6 +78,16 @@ def place(ch,t1):
     else:
         lay=LAYS[li[0]%4]
         if lay=='front' and blocked(t0,t1): lay='side_l' if li[0]%8<4 else 'side_r'
+        # leitura primeiro: se o sítio previsto tem pouco contraste, vai para o sítio com melhor contraste
+        fr2=frame_rgb(min((t0+t1)/2,DUR-0.05)); hh=int(110*K*len(words))
+        R={'side_l':(int(640*K),int(640*K)+hh,SAFE_L,int(W*0.5)),'side_r':(int(640*K),int(640*K)+hh,int(W*0.5),SAFE_R),
+           'front':(int(1180*K),int(1280*K),int(W*0.2),int(W*0.8)),'top':(int(300*K),int(400*K),int(W*0.2),int(W*0.8))}
+        cands=['side_l','side_r']+([] if blocked(t0,t1) else ['front'])+([] if masked(t0,t1) else ['top'])
+        def sc(k):
+            y0_,y1_,x0_,x1_=R[k]; return min(max(worst(c,f_[y0_:y1_,x0_:x1_]) for c in (WW,ESP)) for f_ in (fr,fr2))
+        S_={k:sc(k) for k in cands}
+        if lay not in S_ or S_[lay]<3.0: lay=max(S_,key=S_.get)
+        print('   contraste',{k:round(v,1) for k,v in S_.items()},'->',lay)
     li[0]+=1
     items=[]  # (img, x, y) por palavra
     if lay=='behind':
@@ -111,11 +121,11 @@ def place(ch,t1):
             items.append((im,x0 if lay=='side_l' else x0-im.width,y)); y+=int((128 if k else 104)*K)
     elif lay=='top':
         y=int(300*K); reg=fr[y:y+int(100*K),SAFE_L:SAFE_R]; col=pick(reg)
-        ims=[text_img(w,fFr,col,-0.06,shear=0.2) for w in words]; sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2
+        ims=[text_img(w,fFrK if norm(w) in KEY else fFr,(hcol(reg) if norm(w) in KEY else col),-0.06) for w in words]; sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2
         for i in ims: items.append((i,x,y)); x+=i.width+sp
     else:
         y=int(1180*K); reg=fr[y:y+int(90*K),SAFE_L:SAFE_R]; col=pick(reg,False); hc=hcol(reg)
-        ims=[text_img(w,fFrK if k else fFr,hc if k else col,-0.06,shear=0 if k else 0.2) for w,k in zip(words,iskey)]
+        ims=[text_img(w,fFrK if k else fFr,hc if k else col,-0.06) for w,k in zip(words,iskey)]
         sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
         if tw>SAFE_R-SAFE_L:
             sc=(SAFE_R-SAFE_L)/tw; ims=[i.resize((max(1,int(i.width*sc)),max(1,int(i.height*sc))),Image.LANCZOS) for i in ims]; sp=int(sp*sc); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
@@ -125,13 +135,13 @@ def place(ch,t1):
     for k,((t,_),(im,x,y)) in enumerate(zip(ch,items)):
         (LB if lay=='behind' else L).append((t,t1,im,int(x),int(y)))
     return lay
-fFin=font('Montserrat-Medium.ttf',76); fFinK=font('Montserrat-Black.ttf',92)
+fFin=font('Montserrat-SemiBold.ttf',80); fFinK=font('Montserrat-Black.ttf',92)
 def final(words,keys,t1):
     # frase completa no fim: 2 linhas ao centro, palavras-chave a negrito e na cor de destaque
     toks=[w for _,w in words]; n=len(toks); best=min(range(1,n),key=lambda k:abs(len(' '.join(toks[:k]))-len(' '.join(toks[k:]))))
     y=int(1120*K); fr=frame_rgb(words[0][0]+0.3); reg=fr[y:y+int(220*K),SAFE_L:SAFE_R]; col=pick(reg); hc=hcol(reg)
     for li_,rng in enumerate([range(0,best),range(best,n)]):
-        ims=[text_img(toks[i],fFinK if norm(toks[i]) in keys else fFin,hc if norm(toks[i]) in keys else col,-0.06,shear=0 if norm(toks[i]) in keys else 0.2) for i in rng]
+        ims=[text_img(toks[i],fFinK if norm(toks[i]) in keys else fFin,hc if norm(toks[i]) in keys else col,-0.06) for i in rng]
         sp=int(20*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2; yl=y+li_*int(110*K); bh=max(i.height for i in ims)
         for i,im in zip(rng,ims): L.append((words[i][0],t1,im,int(x),int(yl+bh-im.height))); x+=im.width+sp
     print('legenda final',' '.join(toks))
