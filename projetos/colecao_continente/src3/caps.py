@@ -51,9 +51,9 @@ def hcol(reg):
 LB=[]; USED=set()
 OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP,(7,9.5,'tenho-vos'):CHAMP,(7,9.5,'que esta'):CHAMP,(36,39,'também da'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
 GW=(g0,g1); FC=[None]
-MAN={'cada 20':dict(al='c',y=800),'em compras':dict(al='c',y=800),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=1330),'que depois podem':dict(al='l',y=1440),'usar para':dict(al='l',y=1440),
-     'obter esta':dict(al='r',y=1420),'torta de batata':dict(al='c',y=1440),'granola de coco e limão':dict(al='c',y=420,col='burg'),'hambúrgueres':dict(al='c',y=1440),'também da':dict(al='l',y=820),'e aguentam':dict(al='l',y=260),'uma temperatura':dict(al='l',y=260),'temperatura':dict(al='l',y=260),'máxima':dict(al='l',y=260),
-     'para esta receita':dict(al='c',y=1330,col='hl'),'250 graus':dict(al='c',y=1340,size=1.45)}
+MAN={'cada 20':dict(al='l',y=800),'em compras':dict(al='l',y=800),'vocês recebem':dict(apron=1),'madalenas de laranja':dict(al='c',y=1420),'vamos utilizar':dict(al='c',y=1430),'artigos da':dict(al='l',y=560),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=1330),'que depois podem':dict(apron=1),'usar para':dict(apron=1),
+     'obter esta':dict(apron=1),'torta de batata':dict(al='c',y=1440),'granola de coco e limão':dict(al='c',y=420,col='burg'),'hambúrgueres':dict(al='c',y=1440),'também da':dict(al='l',y=820),'e aguentam':dict(al='l',y=260),'uma temperatura':dict(al='l',y=260),'temperatura':dict(al='l',y=260),'máxima':dict(al='l',y=260),
+     'para esta receita':dict(al='c',y=1430,col='hl',burg='receita'),'250 graus':dict(al='c',y=1340,size=1.45)}
 def man(words):
     tx=' '.join(words).lower().strip(',.?!')
     return next((v for k,v in MAN.items() if tx.startswith(k)),None)
@@ -141,10 +141,23 @@ def place(ch,t1):
         y=int(300*K); reg=fr[y:y+int(100*K),SAFE_L:SAFE_R]; col=pick(reg)
         ims=[text_img(w,fFrK if norm(w) in KEY else fFr,(hcol(reg) if norm(w) in KEY else col),-0.06) for w in words]; sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2
         for i in ims: items.append((i,x,y)); x+=i.width+sp
+    elif lay=='man' and man(words).get('apron'):
+        # palavra a palavra, uma de cada vez, centrada no avental vermelho, em creme
+        fA=ImageFont.truetype(fFrK.path,int(96*K)); seq=[t for t,_ in ch]+[t1]; P=[]
+        for tt in np.linspace(t0+0.05,max(t0+0.06,t1-0.1),4):
+            f_=frame_rgb(min(tt,DUR-0.05)).astype(int); r,g,b=f_[...,0],f_[...,1],f_[...,2]
+            m=(r>70)&(r<190)&(g<70)&(r>g*2.2)&(r>b*1.6); m[:int(450*K)]=False; m[int(1500*K):]=False
+            ys,xs=np.nonzero(m)
+            if len(xs)>3000: P.append((np.median(xs),np.percentile(ys,40)))
+        cx,cy=(int(np.median([p[0] for p in P])),int(np.median([p[1] for p in P]))) if P else (W//2,int(1100*K))
+        for i_,(t,w) in enumerate(ch):
+            im=text_img(w,fA,CHAMP,-0.06); L.append((t,seq[i_+1],im,int(max(SAFE_L,min(SAFE_R-im.width,cx-im.width//2))),int(cy-im.height//2)))
+        return 'apron'
     else:
         M=man(words) if lay=='man' else {}
         y=int((M.get('y') or ((1150 if blocked(t0,t1) else 1330) if lay=='low' else (1100 if blocked(t0,t1) else 1180)))*K); reg=fr[y:y+int(90*K),int(W*0.25):int(W*0.75)]; col=pick(reg,False); hc=hcol(reg)
         if M.get('col')=='hl': col=hc=BURG if cr(lum(BURG[:3]),np.percentile(lum(reg.reshape(-1,3)),50))>=cr(lum(CHAMP[:3]),np.percentile(lum(reg.reshape(-1,3)),50)) else CHAMP
+        if M.get('burg'): iskey=[norm(w)==M['burg'] for w in words]; hc=BURG
         z=M.get('size',1); fa=ImageFont.truetype(fFr.path,int(fFr.size*z)); fb=ImageFont.truetype(fFrK.path,int(fFrK.size*z))
         ims=[text_img(w,fb if k else fa,hc if k else col,-0.06) for w,k in zip(words,iskey)]
         sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
