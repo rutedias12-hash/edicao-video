@@ -32,16 +32,16 @@ def mkgrid(c,a,d,res,af,p):
     run(['ffmpeg','-v','error','-y',*ins,'-ss',f'{a:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%c,'-filter_complex',';'.join(fc),'-map',f'[{last}]','-map',f'{len(res)}:a','-af',af,
          '-c:v','libx264','-preset','veryfast','-crf','18','-frames:v',str(round(d*FPS)),'-c:a','pcm_s16le','-ac','2','-t',f'{d:.5f}',p])
 def mktrip(c,a,d,res,af,p):
-    bh=H//3; ins=[]; fc=[f'color=c=0xF2EFE6:s={W}x{H}:r={FPS}:d={d+0.2:.3f}[bg]']; last='bg'
+    bh=H//3; n=len(res); ins=[]
+    fc=[f'[{n}:v]setpts=PTS-STARTPTS,scale={W}:{H},fps={FPS}[bg]']; last='bg'
     for k,(rc,rt,cy) in enumerate(res):
         ins+=['-ss',f'{rt:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%rc]
-        st=0.15+k*0.7; dur=0.45; y0=int((H-bh)*cy)
+        st=0.9+k*0.45; dur=0.22; y0=int((H-bh)*cy)
         fc.append(f'[{k}:v]setpts=PTS-STARTPTS+{st}/TB,scale={W}:{H},fps={FPS},crop={W}:{bh}:0:{y0}[r{k}]')
         sgn=-1 if k%2==0 else 1
         e=f"(1-pow(1-min(1\\,max(0\\,(t-{st})/{dur}))\\,3))"
-        x=f"{sgn}*{W}*(1-{e})"
-        fc.append(f"[{last}][r{k}]overlay=x='{x}':y={k*bh}:enable='gte(t,{st})':eof_action=pass[o{k}]"); last=f'o{k}'
-    run(['ffmpeg','-v','error','-y',*ins,'-ss',f'{a:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%c,'-filter_complex',';'.join(fc),'-map',f'[{last}]','-map',f'{len(res)}:a','-af',af,
+        fc.append(f"[{last}][r{k}]overlay=x='{sgn}*{W}*(1-{e})':y={k*bh}:enable='gte(t,{st})':eof_action=pass[o{k}]"); last=f'o{k}'
+    run(['ffmpeg','-v','error','-y',*ins,'-ss',f'{a:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%c,'-filter_complex',';'.join(fc),'-map',f'[{last}]','-map',f'{n}:a','-af',af,
          '-c:v','libx264','-preset','veryfast','-crf','18','-frames:v',str(round(d*FPS)),'-c:a','pcm_s16le','-ac','2','-t',f'{d:.5f}',p])
 def mksplit(c,a,d,res,af,p):
     n=len(res); sd=d/n; parts=[]
@@ -55,7 +55,7 @@ def mksplit(c,a,d,res,af,p):
 for i,e in enumerate(EDL):
     c,a,b,au=e[:4]; S=e[4] if len(e)>4 else 1.0; o=e[5] if len(e)>5 else {}
     nf=max(1,round((b-a)/S*FPS)); d=nf/FPS
-    import hashlib; p=f"{B}/p/{hashlib.md5(repr(e).encode()).hexdigest()[:12]}_{K}.mov"
+    import hashlib; p=f"{B}/p/{hashlib.md5((repr(e)+('t2' if 'trip' in o else '')).encode()).hexdigest()[:12]}_{K}.mov"
     if not os.path.exists(p) or os.environ.get('REDO'):
         af=('volume=0,' if au=='mute' else '')+(f'atempo={S},' if S!=1 else '')+f'afade=t=in:d=0.012,afade=t=out:st={d-0.015:.3f}:d=0.015,aresample=48000,apad,atrim=0:{d:.5f}'
         if 'stop' in o: mkstop(o['stop'],d,p)
