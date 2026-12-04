@@ -1,7 +1,7 @@
 import sys, os, json, subprocess, re, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from edl8 import EDL, VO, SUBS, LAB, TITLES
+from edl8 import EDL, VO, SUBS, CARDS, GRID, DCARD, COLE
 R='/tmp/claude-0/coleccao'; B=R+'/build11'; os.makedirs(B+'/p',exist_ok=True)
 OUT=sys.argv[1]
 K=2 if os.environ.get('K')=='2' else 1
@@ -25,7 +25,7 @@ def mkgrid(c,a,d,res,af,p):
     ins=[]; fc=[f'color=c=0xF2EFE6:s={W}x{H}:r={FPS}:d={d+0.2:.3f}[bg]']; last='bg'
     pos=[(0,0),(W//2,H//2),(W//2,0),(0,H//2)]
     for k,(rc,rt) in enumerate(res):
-        ins+=['-ss',f'{rt:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%rc]
+        ins+=['-ss',f'{rt:.3f}','-i',SRC%rc]
         st=k*0.55
         fc.append(f'[{k}:v]setpts=PTS-STARTPTS+{st}/TB,scale={W//2}:{H//2},fps={FPS}[r{k}]')
         x,y=pos[k]; fc.append(f"[{last}][r{k}]overlay={x}:{y}:enable='gte(t,{st})':eof_action=pass[o{k}]"); last=f'o{k}'
@@ -35,9 +35,9 @@ def mktrip(c,a,d,res,af,p):
     bh=H//3; n=len(res); ins=[]
     fc=[f'[{n}:v]setpts=PTS-STARTPTS,scale={W}:{H},fps={FPS}[bg]']; last='bg'
     for k,(rc,rt,cy) in enumerate(res):
-        ins+=['-ss',f'{rt:.3f}','-t',f'{d+0.2:.3f}','-i',SRC%rc]
+        ins+=['-ss',f'{rt:.3f}','-i',SRC%rc]
         st=0.9+k*0.45; dur=0.22; y0=int((H-bh)*cy)
-        fc.append(f'[{k}:v]setpts=PTS-STARTPTS+{st}/TB,scale={W}:{H},fps={FPS},crop={W}:{bh}:0:{y0}[r{k}]')
+        fc.append(f'[{k}:v]trim=duration={d:.3f},setpts=PTS-STARTPTS+{st}/TB,scale={W}:{H},fps={FPS},tpad=stop_mode=clone:stop_duration={d:.3f},crop={W}:{bh}:0:{y0}[r{k}]')
         sgn=-1 if k%2==0 else 1
         e=f"(1-pow(1-min(1\\,max(0\\,(t-{st})/{dur}))\\,3))"
         fc.append(f"[{last}][r{k}]overlay=x='{sgn}*{W}*(1-{e})':y={k*bh}:enable='gte(t,{st})':eof_action=pass[o{k}]"); last=f'o{k}'
@@ -111,52 +111,75 @@ def sub(t0,t1,txt):
         w=txt.split(); best=min(range(1,len(w)),key=lambda k:abs(len(' '.join(w[:k]))-len(' '.join(w[k:]))))
         p1,p2=' '.join(w[:best]),' '.join(w[best:]); tm=t0+(t1-t0)*len(p1)/(len(p1)+len(p2))
         sub(t0,tm,p1); sub(tm,t1,p2); return
-    add(t0,t1,im,W//2,YSUB,'ma')
+    add(t0,t1,im,W//2,ysub(t0,t1),'ma')
+# cartões Cuisinart (como no story 2): nome da receita + cartão ao centro quando ela apresenta a forma
+CD='/mnt/project-files/colecao-continente-story/cartoes-cuisinart/'
+ORDER=['bolo_ingles','desmontavel','retangular','bundt','quadrados','redondos']
+def csz(n,w): im=Image.open(CD+n+'.png').convert('RGBA'); return im.resize((int(w*K),int(im.height*w*K/im.width)),Image.LANCZOS)
+ONE={n:csz(n,300) for n in ORDER}; SMALL={n:csz(n,270) for n in ORDER}
+ESP=(0x49,0x3A,0x33,255); CHAMP=(0xE8,0xD8,0xC5,255)
+fRec=font('Montserrat-SemiBold.ttf',58)
+def lum(c):
+    c=np.asarray(c,dtype=float)/255; c=np.where(c<=0.03928,c/12.92,((c+0.055)/1.055)**2.4); return c@[0.2126,0.7152,0.0722]
+def cr(a,b): return (max(a,b)+0.05)/(min(a,b)+0.05)
+def frame_rgb(t):
+    fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t:.2f}','-i',B+'/base.mov','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
+    return np.frombuffer(fr,np.uint8).reshape(H,W,3)
+CLK=[]; BLK=[]
+def bloco(t0,t1,n,txt):
+    c=ONE[n]; nm=text_img(txt,fRec,WW,0.08)
+    th=int(46*K); gap=int(34*K); top=H//2-(th+gap+c.height)//2
+    reg=frame_rgb(t0+0.5)[top:top+th+int(8*K),W//2-nm.width//2:W//2+nm.width//2].reshape(-1,3); Lm=lum(reg)
+    lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
+    col=WW if cr(lum(WW[:3]),hi)>=cr(lum(ESP[:3]),lo) else ESP
+    nm=text_img(txt,fRec,col,0.08)
+    lay=Image.new('RGBA',(max(nm.width,c.width),th+gap+c.height),(0,0,0,0))
+    lay.alpha_composite(nm,((lay.width-nm.width)//2,th-nm.height)); lay.alpha_composite(c,((lay.width-c.width)//2,th+gap))
+    add(t0,t1,lay,W//2,top,'ma'); CLK.append(t0); BLK.append((t0,t1,top+lay.height))
+    print('cartão',txt,'cor','branco' if col==WW else 'espresso')
+for c,src,n,txt in CARDS:
+    t0=(T(c,src) if src is not None else next(v[3] for v in vo if v[0]==c))+0.05
+    bloco(t0,t0+DCARD,n,txt)
+# fim: os 6 cartões entram um a um numa grelha 3x2 + caixa dos selos por cima
+LOGO=Image.open('/mnt/project-files/colecao-continente-story/logo_continente_nome.png').convert('RGBA')
+fP1=font('Montserrat-SemiBold.ttf',46); fP2=font('Montserrat-Black.ttf',104)
+def promo(gy):
+    l1=text_img('20 € EM COMPRAS',fP1,ESP,0.08); l2=text_img('= 1 SELO',fP2,BURG,0.0)
+    lw=int(260*K); lg=LOGO.resize((lw,int(LOGO.height*lw/LOGO.width)),Image.LANCZOS)
+    pad=int(40*K); bw=max(l1.width,l2.width,lw)+2*pad
+    bh=pad+lg.height+int(34*K)+l1.height+int(24*K)+l2.height+pad
+    box=Image.new('RGBA',(bw,bh),(0,0,0,0)); d=ImageDraw.Draw(box); d.rounded_rectangle((0,0,bw-1,bh-1),radius=int(30*K),fill=CHAMP)
+    y=pad; box.alpha_composite(lg,((bw-lw)//2,y)); y+=lg.height+int(34*K)
+    box.alpha_composite(l1,((bw-l1.width)//2,y)); y+=l1.height+int(24*K); box.alpha_composite(l2,((bw-l2.width)//2,y))
+    return box
+g0,g1=first(GRID[0])+0.25,first(GRID[1])
+cw,chh=SMALL['bundt'].size; gp=int(22*K); gx=W//2-(3*cw+2*gp)//2
+bx=promo(0); totH=bx.height+int(30*K)+2*chh+gp; by=H//2-totH//2; gy=by+bx.height+int(30*K)
+add(g0,g1,bx,W//2,by,'ma')
+for i,n in enumerate(ORDER):
+    ti=g0+0.1+i*0.18; add(ti,g1,SMALL[n],gx+(i%3)*(cw+gp),gy+(i//3)*(chh+gp)); CLK.append(ti)
+TEC=[]
+# 'coleção Continente' na voz: COLEÇÃO em máquina de escrever + nome CONTINENTE por baixo, em cima ao centro (como no story)
+fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,int(LOGO.height*LWc/LOGO.width)),Image.LANCZOS)
+def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05<=src<=b+0.05)
+for clip,src in COLE:
+    t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7; yT=int(222*K)
+    full=text_img(T1,fCol,WW,0.0); reg=frame_rgb(t0+0.6)[yT:yT+full.height,W//2-full.width//2:W//2+full.width//2].reshape(-1,3); Lm=lum(reg)
+    col=WW if cr(lum(WW[:3]),np.percentile(Lm,80))>=cr(lum(ESP[:3]),np.percentile(Lm,20)) else ESP
+    full=text_img(T1,fCol,col,0.0); x0=W//2-full.width//2
+    for k in range(1,len(T1)+1):
+        part=text_img(T1[:k],fCol,col,0.0); lay=Image.new('RGBA',(full.width+int(20*K),full.height+int(10*K)),(0,0,0,0))
+        lay.alpha_composite(part,(0,lay.height-part.height-int(5*K)))
+        if k<len(T1): lay.alpha_composite(Image.new('RGBA',(int(5*K),full.height),col),(part.width+int(6*K),int(5*K)))
+        L.append((t0+(k-1)/cps,t0+k/cps if k<len(T1) else t1,lay,x0,yT))
+    add(te,t1,LGc,W//2,yT+full.height+int(26*K),'ma'); TEC.append((t0,te))
+    print('coleção',clip,round(t0,2),'cor','branco' if col==WW else 'espresso')
+def ysub(t0,t1):
+    for a,b,yb in BLK:
+        if a<t1 and b>t0: return yb+int(36*K)
+    return YSUB
 for c,a,b,txt in SUBS: sub(T(c,a),T(c,b),txt)
 for (c,a,b,t0),v in zip(vo,VO): sub(t0,t0+(b-a)-0.02,v[5])
-# nomes dos artigos (rótulos pequenos em maiúsculas, ao centro)
-fR=font('Montserrat-SemiBold.ttf',30)
-def bgcol(t,x,y,w,h):
-    fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t:.2f}','-i',B+'/base.mov','-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True).stdout
-    return np.frombuffer(fr,np.uint8).reshape(H,W)[y:y+h,x:x+w].mean()
-for c,src,txt in LAB:
-    t0=(T(c,src) if src is not None else next(v[3] for v in vo if v[0]==c))+0.1; g=bgcol(t0+0.4,70*K,350*K,int(500*K),int(50*K))
-    col=(0x6F,0x17,0x2B,255) if g>140 else (0xE8,0xD8,0xC5,255)
-    add(t0,t0+2.2,text_img(txt,fR,col,0.04),70*K,350*K)
-# títulos das receitas: máquina de escrever, em cima à esquerda
-fT=font('Montserrat-SemiBold.ttf',64); CPS=20
-TEC=[]
-CHAMP=(0xE8,0xD8,0xC5,255)
-def titulo(txt,t0,t1):
-    x=60*K+10*K; y=260*K
-    fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t0+0.8:.2f}','-i',B+'/base.mov','-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True).stdout
-    g=np.frombuffer(fr,np.uint8).reshape(H,W)[y:y+int(90*K),x:x+int(600*K)].mean()
-    BURG=(0x6F,0x17,0x2B,255) if g>140 else CHAMP
-    print('titulo',txt,'fundo',round(g),'cor','burgundy' if g>140 else 'champagne')
-    full=text_img(txt,fT,BURG,-0.06)
-    hh=full.height
-    for k in range(1,len(txt)+1):
-        part=txt[:k]
-        im=text_img(part,fT,BURG,-0.06) if part.strip() else None
-        a=t0+(k-1)/CPS; b=t0+k/CPS if k<len(txt) else t1
-        cur=Image.new('RGBA',(max(3*K,int(0.08*fT.size)),int(fT.size*0.95)),BURG)
-        cw=(im.width if im else 0)+int(8*K)
-        lay=Image.new('RGBA',(cw+cur.width+K,int(fT.size*1.1)),(0,0,0,0))
-        if im: lay.alpha_composite(im,(0,lay.height-im.height-int(fT.size*0.12)))
-        if k<len(txt): lay.alpha_composite(cur,(cw,int(fT.size*0.08)))
-        L.append((a,b if k<len(txt) else a+0.0001,lay,x,y))
-    te=t0+len(txt)/CPS
-    TEC.append((t0,te))
-    # cursor a piscar 2 vezes, depois só o texto
-    im=text_img(txt,fT,BURG,-0.06); cw=im.width+int(8*K)
-    for j in range(4):
-        lay=Image.new('RGBA',(cw+int(0.08*fT.size)+K,int(fT.size*1.1)),(0,0,0,0))
-        lay.alpha_composite(im,(0,lay.height-im.height-int(fT.size*0.12)))
-        if j%2==0: lay.alpha_composite(Image.new('RGBA',(max(3*K,int(0.08*fT.size)),int(fT.size*0.95)),BURG),(cw,int(fT.size*0.08)))
-        if te+j*0.4<t1: L.append((te+j*0.4,min(t1,te+(j+1)*0.4),lay,x,y))
-    lay=Image.new('RGBA',(cw+int(0.08*fT.size)+K,int(fT.size*1.1)),(0,0,0,0)); lay.alpha_composite(im,(0,lay.height-im.height-int(fT.size*0.12)))
-    L.append((te+1.6,t1,lay,x,y))
-for txt,c1,c2 in TITLES: titulo(txt,first(c1),last(c2))
 # ---------- 3. render ----------
 L.sort(key=lambda z:z[0])
 dec=subprocess.Popen(['ffmpeg','-v','error','-i',B+'/base.mov','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
@@ -185,6 +208,9 @@ for j,(c,a,b,t0) in enumerate(vo):
 for j,(a,b) in enumerate(TEC):
     ins+=['-i','/home/user/edicao-video/marca/sons/teclado.wav']; k=NI[0]; NI[0]+=1
     fc.append(f'[{k}:a]atrim=0:{b-a:.3f},afade=t=out:st={b-a-0.05:.3f}:d=0.05,volume=0.35,aresample=48000,aformat=channel_layouts=stereo,adelay={int(a*1000)}|{int(a*1000)}[k{j}]'); mix.append(f'[k{j}]')
+for j,a in enumerate(CLK):
+    ins+=['-i','/home/user/edicao-video/marca/sons/clique.wav']; k=NI[0]; NI[0]+=1
+    fc.append(f'[{k}:a]volume=-8dB,aresample=48000,aformat=channel_layouts=stereo,adelay={int(a*1000)}|{int(a*1000)}[q{j}]'); mix.append(f'[q{j}]')
 fc.append(''.join(mix)+f'amix=inputs={len(mix)}:normalize=0:duration=first[m]')
 run(['ffmpeg','-v','error','-y',*ins,'-filter_complex',';'.join(fc),'-map','0:v','-map','[m]','-c:v','copy','-c:a','pcm_s16le',B+'/mix.mov'])
 # volume a -14 LUFS (só ganho)

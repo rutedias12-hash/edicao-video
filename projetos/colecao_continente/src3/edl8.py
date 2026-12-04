@@ -28,7 +28,7 @@ def seg(lines,rolls,minp=0.5):
         if prev and prev[0]==c and abs(prev[1]-a)<0.01: dl-=GAP
         VO.append((c,a,b,i0,dl,txt)); dl+=b-a+GAP; prev=(c,b)
 # gancho: ecrã dividido com os pratos prontos
-own('8801',0.00,3.50,trip=[('8851',0.3,0.32),('8937',0.6,0.5),('8944',12.0,0.6)])
+own('8801',0.00,3.50,trip=[('8851',0.0,0.32),('8937',0.6,0.5),('8944',12.0,0.6)])
 own('8802',5.98,8.32,zoom=0.18)
 for t in [2.09,16.67,42.89,62.6]: EDL.append(('8803',t-0.27,t+0.15,'own',VS,{}))
 EDL.append(('8804',1.53,2.45,'own',VS,{}))
@@ -66,7 +66,7 @@ seg([('8898',50.52,53.66,'À semelhança de todos os outros artigos da coleção
      ('8930',6.9,{'src':1.2,'s':1.6}),('8931',0.3,{'src':0.9,'s':1.6}),('8931',6.6,{'src':1.2,'s':1.6}),('8931',8.5,{'src':0.8,'s':1.6}),
      ('8919',10.0),('8922',2.0),('8932',4.0)],minp=0.6)
 # saída do forno
-for c,t in [('8935',3.8),('8938',3.6),('8945',6.6),('8855',1.6),('8851',0.2)]: br(c,t,0.7)
+for c,t in [('8935',3.8),('8938',3.6),('8945',6.6),('8855',1.6),('8851',0.2)]: br(c,t,0.9)
 own('8936',52.36,55.66)
 SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para comer melhor'),('8801',1.66,2.52,'vocês precisavam'),('8801',2.52,3.50,'ter mais trabalho?'),
       ('8802',5.98,7.04,'vocês só precisam'),('8802',7.04,8.32,'dos utensílios certos'),
@@ -80,3 +80,8 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
       ('8936',52.36,53.20,'E lembrem-se,'),('8936',53.20,55.66,'a melhor forma é cozinhar ao nosso jeito')]
 LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
 TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8825'),('mini hambúrgueres','8873','8875'),('granola de coco e limão','8881','8900'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
+
+CARDS=[('8815',3.0,'bundt','FRANGO ASSADO'),('8829',13.1,'desmontavel','TORTA DE BATATA'),('8868',17.08,'redondos','MINI HAMBÚRGUERES'),('8897',None,'retangular','GRANOLA'),('8903',12.60,'bolo_ingles','PÃO DE FORMA'),('8908',0.24,'quadrados','MADALENAS')]
+DCARD=2.6
+GRID=('8935','8936')
+COLE=[('8897',21.6),('8898',52.7)]
