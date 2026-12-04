@@ -2,7 +2,7 @@
 import json
 V=1.4; VS=1.6; GAP=0.12
 EDL=[]; VO=[]
-FACE={'8826','8839','8841','8842','8903','8904','8880','8902'}
+FACE={'8815','8817','8820','8826','8839','8841','8842','8903','8904','8880','8902'}
 CU={'cu':(1.7,0.85)}
 _W={}
 def talks(c,a,b):
@@ -34,7 +34,8 @@ for t in [2.09,16.67,42.89,62.6]: EDL.append(('8803',t-0.27,t+0.15,'own',VS,{}))
 EDL.append(('8804',1.53,2.45,'own',VS,{}))
 # frango
 own('8814',4.70,8.20)
-for c,t in [('8815',3.0),('8820',27.0),('8820',67.0),('8820',130.0)]: br(c,t)
+seg([('8934',4.58,6.34,'A melhor parte é que por cada 20 €'),('8934',6.34,7.56,'em compras no Continente,'),('8934',7.56,8.90,'vocês recebem um selo'),('8934',8.90,10.95,'que depois podem usar para'),('8934',16.52,17.52,'obter esta coleção')],
+    [('8815',3.0),('8815',21.0),('8815',27.6),('8817',2.0),('8820',19.8),('8820',27.0),('8820',56.0),('8820',67.0),('8820',100.2),('8820',130.0)])
 own('8822',1.85,2.42)
 # torta
 own('8824',0.18,2.08); own('8824',2.70,3.86)
@@ -65,9 +66,8 @@ seg([('8898',50.52,53.66,'À semelhança de todos os outros artigos da coleção
     [('8926',9.4,{'src':1.0,'s':1.6}),('8927',3.0,{'src':0.9,'s':1.6}),('8929',3.8,{'src':1.1,'s':1.6}),('8930',0.2,{'src':0.9,'s':1.6}),
      ('8930',6.9,{'src':1.2,'s':1.6}),('8931',0.3,{'src':0.9,'s':1.6}),('8931',6.6,{'src':1.2,'s':1.6}),('8931',8.5,{'src':0.8,'s':1.6}),
      ('8919',10.0),('8922',2.0),('8932',4.0)],minp=0.6)
-# selos sobre os pratos a sair do forno
-seg([('8934',4.58,6.34,'A melhor parte é que por cada 20 €'),('8934',6.34,7.56,'em compras no Continente,'),('8934',7.56,8.90,'vocês recebem um selo'),('8934',8.90,10.95,'que depois podem usar para'),('8934',16.52,17.52,'obter esta coleção')],
-    [('8935',3.8),('8937',0.4),('8938',3.6),('8942',0.9),('8944',12.0,{'src':1.0,'s':1.0}),('8945',6.6),('8849',0.0),('8855',1.6),('8851',0.2)])
+# saída do forno
+for c,t in [('8935',3.8),('8938',3.6),('8945',6.6),('8855',1.6),('8851',0.2)]: br(c,t,0.7)
 own('8936',52.36,55.66)
 SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para comer melhor'),('8801',1.66,2.52,'vocês precisavam'),('8801',2.52,3.50,'ter mais trabalho?'),
       ('8802',5.98,7.04,'vocês só precisam'),('8802',7.04,8.32,'dos utensílios certos'),
@@ -81,4 +81,4 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
       ('8908',0.24,1.80,'Para esta receita vamos utilizar'),('8908',1.80,3.40,'esta aqui aos quadradinhos'),
       ('8936',52.36,53.20,'E lembrem-se,'),('8936',53.20,55.66,'a melhor forma é cozinhar ao nosso jeito')]
 LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
-TITLES=[('frango assado','8814','8815'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola','8881','8881'),('pão de forma','8903','8903'),('madalenas','8907','8907')]
+TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola','8881','8881'),('pão de forma','8903','8903'),('madalenas','8907','8907')]
