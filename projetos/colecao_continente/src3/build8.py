@@ -241,5 +241,12 @@ run(['ffmpeg','-v','error','-y',*ins,'-filter_complex',';'.join(fc),'-map','0:v'
 # volume a -14 LUFS (só ganho)
 o=subprocess.run(['ffmpeg','-i',B+'/mix.mov','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
 I=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',o)[-1]); g=-14-I
-run(['ffmpeg','-v','error','-y','-i',B+'/mix.mov','-af',f'volume={g:.2f}dB,alimiter=limit=0.97:level=false','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',OUT])
+# música por baixo: ~13 dB abaixo da voz (voz a -14 LUFS, música a -27 LUFS), a desaparecer no último 1,5 s
+MUS='/mnt/project-files/Elifas Sonaru - Kitchen War.wav'
+om=subprocess.run(['ffmpeg','-i',MUS,'-t',f'{DUR:.2f}','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
+gm=-27-float(re.findall(r'I:\s+(-?[\d.]+) LUFS',om)[-1])
+run(['ffmpeg','-v','error','-y','-i',B+'/mix.mov','-i',MUS,'-filter_complex',
+     f'[0:a]volume={g:.2f}dB[v];[1:a]atrim=0:{DUR:.3f},aresample=48000,volume={gm:.2f}dB,afade=t=out:st={DUR-1.5:.3f}:d=1.5[mu];[v][mu]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.97:level=false[a]',
+     '-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',OUT])
+print('musica ganho',round(gm,1))
 print('dur',round(DUR,2),'LUFS antes',I,'ganho',round(g,1))

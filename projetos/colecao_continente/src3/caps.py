@@ -1,20 +1,29 @@
 # legendas dinâmicas: palavra a palavra, em blocos de 1-3 palavras, posições variadas (atrás dela com recorte, laterais, frente)
 import re as _re, glob as _glob
-KEY={'antiaderentes','pfas','250','graus','20','€','selo','selos','coleção','continente','bundt','desmontável','muffins','bolo','inglês',
+KEY={'250graus','antiaderentes','pfas','250','graus','20','€','selo','selos','coleção','continente','bundt','desmontável','muffins','bolo','inglês',
      'quadradinhos','granola','madalenas','hambúrgueres','torta','batata','frango','pão','utensílios','certos','curiosa','feito','gordura','clássicos','laranja','jeito','trabalho'}
 def norm(w): return _re.sub(r'[^\wà-ü€]','',w.lower())
-_TW={}
+_TW={}; _TT={}
 def twords(c):
     if c not in _TW:
-        d=json.load(open(f'/tmp/claude-0/coleccao/edit/transcripts/IMG_{c}.json')); _TW[c]=[(w['start'],w['end']) for w in d['words'] if w.get('type','word')=='word']
+        d=json.load(open(f'/tmp/claude-0/coleccao/edit/transcripts/IMG_{c}.json')); ww=[w for w in d['words'] if w.get('type','word')=='word']
+        _TW[c]=[(w['start'],w['end']) for w in ww]; _TT[c]=[w['text'] for w in ww]
     return _TW[c]
 def timed(c,a,b,txt,tmap):
-    toks=txt.split(); ws=[(s,e) for s,e in twords(c) if s>=a-0.08 and s<b-0.05]
-    if len(ws)==len(toks): st=[max(a,s) for s,_ in ws]
-    else:
-        tot=sum(len(x) for x in toks); st=[]; acc=0
-        for x in toks: st.append(a+(b-a)*acc/tot); acc+=len(x)
-    return [(tmap(s),x) for s,x in zip(st,toks)], tmap(b)
+    # cada palavra da legenda aparece quando é dita: alinha pelo texto com a transcrição (janela um pouco mais larga)
+    toks=txt.split(); cand=[(s_,e_,norm(w)) for (s_,e_),w in zip(twords(c),_TT[c]) if a-0.6<=s_<b+0.05]
+    st=[None]*len(toks); k=0
+    for i_,x in enumerate(toks):
+        for j_ in range(k,len(cand)):
+            if cand[j_][2]==norm(x): st[i_]=max(a,cand[j_][0]) if cand[j_][0]>=a-0.05 else None; k=j_+1; break
+    # palavras sem par: interpolar entre vizinhos
+    for i_ in range(len(toks)):
+        if st[i_] is None:
+            p=max([q for q in range(i_) if st[q] is not None],default=None); n_=min([q for q in range(i_+1,len(toks)) if st[q] is not None],default=None)
+            lo=st[p] if p is not None else a; hi=st[n_] if n_ is not None else b-0.1
+            st[i_]=max(a,lo+(hi-lo)*0.5) if p is not None else a
+    st=[max(x,st[q-1]+0.04) if q else x for q,x in enumerate(st)]
+    return [(tmap(s_),x) for s_,x in zip(st,toks)], tmap(b)
 # máscara (recorte dela) por intervalos
 MSK=[]
 for p in sorted(_glob.glob('/tmp/claude-0/coleccao/seg/m_*.mp4')):
@@ -42,8 +51,15 @@ def headtop(t):
             return int(rows[0]) if len(rows) else None
     return None
 def chunks(words):
-    out=[]; cur=[]
+    ws=[]
     for t,w in words:
+        if ws and norm(ws[-1][1])=='250' and norm(w)=='graus': ws[-1]=(ws[-1][0],'250 graus')
+        else: ws.append((t,w))
+    out=[]; cur=[]
+    for t,w in ws:
+        if w=='250 graus':
+            if cur: out.append(cur); cur=[]
+            out.append([(t,w)]); continue
         cur.append((t,w))
         if len(cur)>=3 or sum(len(x) for _,x in cur)>=14 or w[-1] in ',.?!': out.append(cur); cur=[]
     if cur:
@@ -57,6 +73,7 @@ def place(ch,t1):
     fr=frame_rgb(min(t0+0.15,DUR-0.05))
     hy=headtop(t0) if masked(t0,t1) and any(iskey) and mend(t0) not in USED else None
     if hy is not None and hy-SAFE_T>=int(120*K): lay='behind'; t1=min(t1,mend(t0)); USED.add(mend(t0))
+    elif words==['250 graus']: lay='front'
     elif GW[0]<=t0<GW[1]: lay='top'
     else:
         lay=LAYS[li[0]%4]
