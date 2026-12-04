@@ -49,10 +49,10 @@ def hcol(reg):
     if cr(lum(CHAMP[:3]),m)>=2.2: return CHAMP
     return max([WW,ESP],key=lambda c:cr(lum(c[:3]),m))
 LB=[]; USED=set()
-OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP,(7,9.5,'tenho-vos'):CHAMP,(7,9.5,'que esta'):CHAMP,(36,39,'também da'):CHAMP,(50,64,'e aguentam'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
+OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP,(7,9.5,'tenho-vos'):CHAMP,(7,9.5,'que esta'):CHAMP,(36,39,'também da'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
 GW=(g0,g1); FC=[None]
 MAN={'cada 20':dict(al='c',y=800),'em compras':dict(al='c',y=800),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=1330),'que depois podem':dict(al='l',y=1440),'usar para':dict(al='l',y=1440),
-     'obter esta':dict(al='r',y=1420),'torta de batata':dict(al='c',y=1440),'granola de coco e limão':dict(al='c',y=420,col='burg'),'hambúrgueres':dict(al='c',y=1440),'também da':dict(al='l',y=820),'uma temperatura':dict(al='c',y=400),'temperatura':dict(al='c',y=400),'máxima':dict(al='c',y=400),
+     'obter esta':dict(al='r',y=1420),'torta de batata':dict(al='c',y=1440),'granola de coco e limão':dict(al='c',y=420,col='burg'),'hambúrgueres':dict(al='c',y=1440),'também da':dict(al='l',y=820),'e aguentam':dict(al='l',y=260),'uma temperatura':dict(al='l',y=260),'temperatura':dict(al='l',y=260),'máxima':dict(al='l',y=260),
      'para esta receita':dict(al='c',y=1330,col='hl'),'250 graus':dict(al='c',y=1340,size=1.45)}
 def man(words):
     tx=' '.join(words).lower().strip(',.?!')
@@ -168,7 +168,7 @@ fFin=font('Montserrat-SemiBold.ttf',80); fFinK=font('Montserrat-Black.ttf',92)
 def final(words,keys,t1):
     # frase completa no fim: 2 linhas ao centro, palavras-chave a negrito e na cor de destaque
     toks=[w for _,w in words]; n=len(toks); best=min(range(1,n),key=lambda k:abs(len(' '.join(toks[:k]))-len(' '.join(toks[k:]))))
-    y=int(1310*K); fr=frame_rgb(words[0][0]+0.3); reg=fr[y:y+int(180*K),SAFE_L:SAFE_R]; col=pick(reg); hc=hcol(reg)
+    y=int(250*K); fr=frame_rgb(words[0][0]+0.3); reg=fr[y:y+int(180*K),SAFE_L:SAFE_R]; col=pick(reg); hc=hcol(reg)
     for li_,rng in enumerate([range(0,best),range(best,n)]):
         ims=[text_img(toks[i],fFinK if norm(toks[i]) in keys else fFin,hc if norm(toks[i]) in keys else col,-0.06) for i in rng]
         sp=int(20*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2; yl=y+li_*int(84*K); bh=max(i.height for i in ims)

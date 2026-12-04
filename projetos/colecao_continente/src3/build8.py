@@ -174,6 +174,7 @@ def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05
 COLY={'8898':1580,'8897':560}
 for clip,src in COLE:
     t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7
+    if clip=='8897': t1=min(t1,39.0)
     f2=font('Montserrat-Black.ttf',96); l2=text_img('CONTINENTE',f2,BURG,-0.04)
     full=text_img(T1,fCol,WW,-0.03); yT=int(COLY.get(clip,1490)*K)-full.height-int(18*K)-l2.height
     reg=frame_rgb(t0+0.6)[yT:int(1490*K),W//2-l2.width//2:W//2+l2.width//2]
