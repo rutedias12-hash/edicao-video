@@ -1,7 +1,7 @@
 import sys, os, json, subprocess, re, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from edl8 import EDL, VO, SUBS, CARDS, GRID, DCARD, COLE
+from edl8 import EDL, VO, SUBS, CARDS, GRID, DCARD, COLE, FULL
 R='/tmp/claude-0/coleccao'; B=R+'/build11'; os.makedirs(B+'/p',exist_ok=True)
 OUT=sys.argv[1]
 K=2 if os.environ.get('K')=='2' else 1
@@ -126,21 +126,20 @@ def frame_rgb(t):
     fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t:.2f}','-i',B+'/base.mov','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
     return np.frombuffer(fr,np.uint8).reshape(H,W,3)
 CLK=[]; BLK=[]
-def pick(reg,dark_first):
-    Lm=lum(reg.reshape(-1,3)); lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
-    if dark_first:
-        return BURG if cr(lum(BURG[:3]),lo)>=3 else (WW if cr(lum(WW[:3]),hi)>=2.2 else ESP)
-    return WW if cr(lum(WW[:3]),hi)>=2.2 else ESP
+def worst(col,reg):
+    Lm=lum(reg.reshape(-1,3)); c=lum(col[:3]); return min(cr(c,np.percentile(Lm,q)) for q in (15,50,85))
+def pick(reg,dark_first=False):
+    cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
+    return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    Lm=lum(reg.reshape(-1,3)); lo=np.percentile(Lm,20)
-    return BURG if cr(lum(BURG[:3]),lo)>=3 else CHAMP
+    b=pick(reg); h=max([BURG,CHAMP],key=lambda c:worst(c,reg))
+    return h if worst(h,reg)>=0.8*worst(b,reg) else b
 def bloco(t0,t1,n,txt):
-    c=ONE[n]; nm=text_img(txt,fRec,WW,0.08)
+    c=ONE[n]; nm=text_img(txt,fRec,WW,0.03)
     th=int(46*K); gap=int(28*K); top=int(1490*K)-(th+gap+c.height)
     reg=frame_rgb(t0+0.5)[top:top+th+int(8*K),W//2-nm.width//2:W//2+nm.width//2].reshape(-1,3); Lm=lum(reg)
-    lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
-    col=WW if cr(lum(WW[:3]),hi)>=cr(lum(ESP[:3]),lo) else ESP
-    nm=text_img(txt,fRec,col,0.08)
+    col=max([WW,ESP],key=lambda cc:min(cr(lum(cc[:3]),np.percentile(Lm,q)) for q in (15,50,85)))
+    nm=text_img(txt,fRec,col,0.03)
     lay=Image.new('RGBA',(max(nm.width,c.width),th+gap+c.height),(0,0,0,0))
     lay.alpha_composite(nm,((lay.width-nm.width)//2,th-nm.height)); lay.alpha_composite(c,((lay.width-c.width)//2,th+gap))
     add(t0,t1,lay,W//2,top,'ma'); CLK.append(t0); BLK.append((t0,t1,top+lay.height))
@@ -153,7 +152,7 @@ for cd in CARDS:
 LOGO=Image.open('/mnt/project-files/colecao-continente-story/logo_continente_nome.png').convert('RGBA')
 fP1=font('Montserrat-SemiBold.ttf',46); fP2=font('Montserrat-Black.ttf',104)
 def promo(gy):
-    l1=text_img('20 € EM COMPRAS',fP1,ESP,0.08); l2=text_img('= 1 SELO',fP2,BURG,0.0)
+    l1=text_img('20 € EM COMPRAS',fP1,ESP,0.03); l2=text_img('= 1 SELO',fP2,BURG,0.0)
     pad=int(40*K); bw=max(l1.width,l2.width)+2*pad
     bh=pad+l1.height+int(24*K)+l2.height+pad
     box=Image.new('RGBA',(bw,bh),(0,0,0,0)); d=ImageDraw.Draw(box); d.rounded_rectangle((0,0,bw-1,bh-1),radius=int(30*K),fill=CHAMP)
@@ -172,13 +171,13 @@ fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,in
 def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05<=src<=b+0.05)
 for clip,src in COLE:
     t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7
-    f2=font('Montserrat-Black.ttf',96); l2=text_img('CONTINENTE',f2,BURG,-0.02)
-    full=text_img(T1,fCol,WW,0.0); yT=int(1490*K)-full.height-int(18*K)-l2.height
+    f2=font('Montserrat-Black.ttf',96); l2=text_img('CONTINENTE',f2,BURG,-0.04)
+    full=text_img(T1,fCol,WW,-0.03); yT=int(1490*K)-full.height-int(18*K)-l2.height
     reg=frame_rgb(t0+0.6)[yT:int(1490*K),W//2-l2.width//2:W//2+l2.width//2]
-    col=pick(reg,False); hc=hcol(reg); l2=text_img('CONTINENTE',f2,hc,-0.02)
-    full=text_img(T1,fCol,col,0.0); x0=W//2-full.width//2
+    col=pick(reg,False); hc=hcol(reg); l2=text_img('CONTINENTE',f2,hc,-0.04)
+    full=text_img(T1,fCol,col,-0.03); x0=W//2-full.width//2
     for k in range(1,len(T1)+1):
-        part=text_img(T1[:k],fCol,col,0.0); lay=Image.new('RGBA',(full.width+int(20*K),full.height+int(10*K)),(0,0,0,0))
+        part=text_img(T1[:k],fCol,col,-0.03); lay=Image.new('RGBA',(full.width+int(20*K),full.height+int(10*K)),(0,0,0,0))
         lay.alpha_composite(part,(0,lay.height-part.height-int(5*K)))
         if k<len(T1): lay.alpha_composite(Image.new('RGBA',(int(5*K),full.height),col),(part.width+int(6*K),int(5*K)))
         L.append((t0+(k-1)/cps,t0+k/cps if k<len(T1) else t1,lay,x0,yT))

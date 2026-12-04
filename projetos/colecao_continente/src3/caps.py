@@ -25,15 +25,22 @@ MSKD=[(m0,float(subprocess.run(['ffprobe','-v','error','-show_entries','format=d
 fBig=font('Montserrat-Black.ttf',150); fSide=font('Montserrat-SemiBold.ttf',90); fSideK=font('Montserrat-Black.ttf',112)
 fFr=font('Montserrat-Medium.ttf',74); fFrK=font('Montserrat-Black.ttf',86)
 SAFE_T,SAFE_B,SAFE_L,SAFE_R=int(230*K),int(1490*K),int(70*K),int(950*K)
-def pick(reg,dark_first):
-    Lm=lum(reg.reshape(-1,3)); lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
-    if dark_first:
-        return BURG if cr(lum(BURG[:3]),lo)>=3 else (WW if cr(lum(WW[:3]),hi)>=2.2 else ESP)
-    return WW if cr(lum(WW[:3]),hi)>=2.2 else ESP
+def worst(col,reg):
+    Lm=lum(reg.reshape(-1,3)); c=lum(col[:3]); return min(cr(c,np.percentile(Lm,q)) for q in (15,50,85))
+def pick(reg,dark_first=False):
+    cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
+    return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    Lm=lum(reg.reshape(-1,3)); lo=np.percentile(Lm,20)
-    return BURG if cr(lum(BURG[:3]),lo)>=3 else CHAMP
-LB=[]
+    b=pick(reg); h=max([BURG,CHAMP],key=lambda c:worst(c,reg))
+    return h if worst(h,reg)>=0.8*worst(b,reg) else b
+LB=[]; USED=set(); GW=(g0,g1)
+def headtop(t):
+    for m0,p in MSK:
+        if m0<=t<=m0+dict(MSKD)[m0]:
+            fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t-m0+0.1:.2f}','-i',p,'-frames:v','1','-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True).stdout
+            m=np.frombuffer(fr,np.uint8).reshape(H,W)[:,W//4:3*W//4]>128; rows=np.where(m.sum(1)>int(20*K))[0]
+            return int(rows[0]) if len(rows) else None
+    return None
 def chunks(words):
     out=[]; cur=[]
     for t,w in words:
@@ -48,29 +55,50 @@ LAYS=['side_l','front','side_r','front']; li=[0]
 def place(ch,t1):
     t0=ch[0][0]; words=[w for _,w in ch]; iskey=[norm(w) in KEY for w in words]
     fr=frame_rgb(min(t0+0.15,DUR-0.05))
-    if masked(t0,t1) and (any(iskey) or li[0]%2==0): lay='behind'; t1=min(t1,mend(t0))
+    hy=headtop(t0) if masked(t0,t1) and any(iskey) and mend(t0) not in USED else None
+    if hy is not None and hy-SAFE_T>=int(120*K): lay='behind'; t1=min(t1,mend(t0)); USED.add(mend(t0))
+    elif GW[0]<=t0<GW[1]: lay='top'
     else:
         lay=LAYS[li[0]%4]
         if lay=='front' and blocked(t0,t1): lay='side_l' if li[0]%8<4 else 'side_r'
     li[0]+=1
     items=[]  # (img, x, y) por palavra
     if lay=='behind':
-        lines=[w.upper().strip(',.?!') for w in words]; f=fBig
-        while max(f.getlength(x) for x in lines)>SAFE_R-SAFE_L: f=ImageFont.truetype(f.path,int(f.size*0.92))
-        y=SAFE_T; reg=fr[y:y+int(f.size*1.0*len(lines)),W//6:5*W//6]; col=pick(reg,True)
-        for x in lines:
-            im=text_img(x,f,col,-0.04); items.append((im,W//2-im.width//2,y)); y+=int(f.size*0.98)
+        f=fBig; up=[w.upper().strip(',.?!') for w in words]
+        def fit(lines,f):
+            while max(f.getlength(' '.join(l)) for l in lines)*0.96>SAFE_R-SAFE_L: f=ImageFont.truetype(f.path,int(f.size*0.93))
+            return f
+        lines=[up]; f=fit(lines,fBig)
+        if f.size<int(120*K) and len(up)>1:
+            k=min(range(1,len(up)),key=lambda k:abs(len(' '.join(up[:k]))-len(' '.join(up[k:])))); lines=[up[:k],up[k:]]; f=fit(lines,fBig)
+        lh=int(f.size*0.86); hgt=lh*len(lines)
+        # só o fundo da última linha passa por trás da cabeça (cerca de 1/4 da altura de uma linha)
+        while hy+int(lh*0.25)-hgt<SAFE_T and f.size>int(90*K):
+            f=ImageFont.truetype(f.path,int(f.size*0.9)); lh=int(f.size*0.86); hgt=lh*len(lines)
+        y0=max(SAFE_T,hy+int(lh*0.25)-hgt); sp=int(f.size*0.22)
+        reg=fr[y0:y0+hgt,W//6:5*W//6]; col=pick(reg,True)
+        for li2,l in enumerate(lines):
+            ims=[text_img(w,f,col,-0.065) for w in l]; tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2; yb=y0+(li2+1)*lh
+            for im in ims: items.append((im,x,yb-im.height)); x+=im.width+sp
     elif lay in ('side_l','side_r'):
-        y=int(640*K); x0=SAFE_L if lay=='side_l' else SAFE_R
+        y=int(640*K); hh=int(110*K*len(words))
+        rl=fr[y:y+hh,SAFE_L:int(W*0.45)]; rr=fr[y:y+hh,int(W*0.55):SAFE_R]
+        sl=max(worst(c,rl) for c in (WW,ESP)); sr=max(worst(c,rr) for c in (WW,ESP))
+        if max(sl,sr)>=1.3*min(sl,sr): lay='side_l' if sl>sr else 'side_r'
+        x0=SAFE_L if lay=='side_l' else SAFE_R
         reg=fr[y:y+int(110*K*len(words)),(SAFE_L if lay=='side_l' else W//2):(W//2 if lay=='side_l' else SAFE_R)]
         col=pick(reg,False); hc=hcol(reg)
         for w,k in zip(words,iskey):
-            im=text_img(w,fSideK if k else fSide,hc if k else col,-0.035)
+            im=text_img(w,fSideK if k else fSide,hc if k else col,-0.06)
             if im.width>SAFE_R-SAFE_L: im=im.resize((SAFE_R-SAFE_L,int(im.height*(SAFE_R-SAFE_L)/im.width)),Image.LANCZOS)
             items.append((im,x0 if lay=='side_l' else x0-im.width,y)); y+=int((128 if k else 104)*K)
+    elif lay=='top':
+        y=int(300*K); reg=fr[y:y+int(100*K),SAFE_L:SAFE_R]; col=pick(reg)
+        ims=[text_img(w,fFr,col,-0.06,shear=0.2) for w in words]; sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2
+        for i in ims: items.append((i,x,y)); x+=i.width+sp
     else:
         y=int(1180*K); reg=fr[y:y+int(90*K),SAFE_L:SAFE_R]; col=pick(reg,False); hc=hcol(reg)
-        ims=[text_img(w,fFrK if k else fFr,hc if k else col,-0.035,shear=0 if k else 0.2) for w,k in zip(words,iskey)]
+        ims=[text_img(w,fFrK if k else fFr,hc if k else col,-0.06,shear=0 if k else 0.2) for w,k in zip(words,iskey)]
         sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
         if tw>SAFE_R-SAFE_L:
             sc=(SAFE_R-SAFE_L)/tw; ims=[i.resize((max(1,int(i.width*sc)),max(1,int(i.height*sc))),Image.LANCZOS) for i in ims]; sp=int(sp*sc); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
@@ -80,15 +108,26 @@ def place(ch,t1):
     for k,((t,_),(im,x,y)) in enumerate(zip(ch,items)):
         (LB if lay=='behind' else L).append((t,t1,im,int(x),int(y)))
     return lay
+fFin=font('Montserrat-Medium.ttf',76); fFinK=font('Montserrat-Black.ttf',92)
+def final(words,keys,t1):
+    # frase completa no fim: 2 linhas ao centro, palavras-chave a negrito e na cor de destaque
+    toks=[w for _,w in words]; n=len(toks); best=min(range(1,n),key=lambda k:abs(len(' '.join(toks[:k]))-len(' '.join(toks[k:]))))
+    y=int(1120*K); fr=frame_rgb(words[0][0]+0.3); reg=fr[y:y+int(220*K),SAFE_L:SAFE_R]; col=pick(reg); hc=hcol(reg)
+    for li_,rng in enumerate([range(0,best),range(best,n)]):
+        ims=[text_img(toks[i],fFinK if norm(toks[i]) in keys else fFin,hc if norm(toks[i]) in keys else col,-0.06,shear=0 if norm(toks[i]) in keys else 0.2) for i in rng]
+        sp=int(20*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2; yl=y+li_*int(110*K); bh=max(i.height for i in ims)
+        for i,im in zip(rng,ims): L.append((words[i][0],t1,im,int(x),int(yl+bh-im.height))); x+=im.width+sp
+    print('legenda final',' '.join(toks))
 def build_caps(entries):
     allw=[]
-    for words,tend in entries: 
+    for (words,tend),txt in entries:
+        if txt in FULL: final(words,FULL[txt],DUR); continue
         for c in chunks(words): allw.append((c,tend))
     allw.sort(key=lambda z:z[0][0][0])
     for i,(c,tend) in enumerate(allw):
         nxt=allw[i+1][0][0][0] if i+1<len(allw) else 1e9
         t1=min(nxt,max(tend,c[-1][0]+0.35)+0.25)
         print('legenda',place(c,t1),' '.join(w for _,w in c))
-ENT=[timed(c,a,b,txt,lambda s,c=c:T(c,s)) for c,a,b,txt in SUBS]
-ENT+=[timed(c,a,b,v[5],lambda s,a=a,t0=t0:t0+s-a) for (c,a,b,t0),v in zip(vo,VO)]
+ENT=[(timed(c,a,b,txt,lambda s,c=c:T(c,s)),txt) for c,a,b,txt in SUBS]
+ENT+=[(timed(c,a,b,v[5],lambda s,a=a,t0=t0:t0+s-a),v[5]) for (c,a,b,t0),v in zip(vo,VO)]
 build_caps(ENT)
