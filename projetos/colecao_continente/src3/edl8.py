@@ -28,7 +28,7 @@ def seg(lines,rolls,minp=0.5):
         if prev and prev[0]==c and abs(prev[1]-a)<0.01: dl-=GAP
         VO.append((c,a,b,i0,dl,txt)); dl+=b-a+GAP; prev=(c,b)
 # gancho: ecrã dividido com os pratos prontos
-own('8801',0.00,3.50,trip=[('8850',0.5,0.55),('8937',0.6,0.5),('8944',12.0,0.6)])
+own('8801',0.00,3.50,trip=[('8851',0.3,0.32),('8937',0.6,0.5),('8944',12.0,0.6)])
 own('8802',5.98,8.32,zoom=0.18)
 for t in [2.09,16.67,42.89,62.6]: EDL.append(('8803',t-0.27,t+0.15,'own',VS,{}))
 EDL.append(('8804',1.53,2.45,'own',VS,{}))
