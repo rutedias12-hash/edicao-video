@@ -116,7 +116,7 @@ def sub(t0,t1,txt):
 CD='/mnt/project-files/colecao-continente-story/cartoes-cuisinart/'
 ORDER=['bolo_ingles','desmontavel','retangular','bundt','quadrados','redondos']
 def csz(n,w): im=Image.open(CD+n+'.png').convert('RGBA'); return im.resize((int(w*K),int(im.height*w*K/im.width)),Image.LANCZOS)
-ONE={n:csz(n,300) for n in ORDER}; SMALL={n:csz(n,270) for n in ORDER}
+ONE={n:csz(n,240) for n in ORDER}; SMALL={n:csz(n,200) for n in ORDER}
 ESP=(0x49,0x3A,0x33,255); CHAMP=(0xE8,0xD8,0xC5,255)
 fRec=font('Montserrat-SemiBold.ttf',58)
 def lum(c):
@@ -126,9 +126,17 @@ def frame_rgb(t):
     fr=subprocess.run(['ffmpeg','-v','error','-ss',f'{t:.2f}','-i',B+'/base.mov','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
     return np.frombuffer(fr,np.uint8).reshape(H,W,3)
 CLK=[]; BLK=[]
+def pick(reg,dark_first):
+    Lm=lum(reg.reshape(-1,3)); lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
+    if dark_first:
+        return BURG if cr(lum(BURG[:3]),lo)>=3 else (WW if cr(lum(WW[:3]),hi)>=2.2 else ESP)
+    return WW if cr(lum(WW[:3]),hi)>=2.2 else ESP
+def hcol(reg):
+    Lm=lum(reg.reshape(-1,3)); lo=np.percentile(Lm,20)
+    return BURG if cr(lum(BURG[:3]),lo)>=3 else CHAMP
 def bloco(t0,t1,n,txt):
     c=ONE[n]; nm=text_img(txt,fRec,WW,0.08)
-    th=int(46*K); gap=int(34*K); top=H//2-(th+gap+c.height)//2
+    th=int(46*K); gap=int(28*K); top=int(1490*K)-(th+gap+c.height)
     reg=frame_rgb(t0+0.5)[top:top+th+int(8*K),W//2-nm.width//2:W//2+nm.width//2].reshape(-1,3); Lm=lum(reg)
     lo,hi=np.percentile(Lm,20),np.percentile(Lm,80)
     col=WW if cr(lum(WW[:3]),hi)>=cr(lum(ESP[:3]),lo) else ESP
@@ -137,24 +145,24 @@ def bloco(t0,t1,n,txt):
     lay.alpha_composite(nm,((lay.width-nm.width)//2,th-nm.height)); lay.alpha_composite(c,((lay.width-c.width)//2,th+gap))
     add(t0,t1,lay,W//2,top,'ma'); CLK.append(t0); BLK.append((t0,t1,top+lay.height))
     print('cartão',txt,'cor','branco' if col==WW else 'espresso')
-for c,src,n,txt in CARDS:
+for cd in CARDS:
+    c,src,n,txt=cd[:4]
     t0=(T(c,src) if src is not None else next(v[3] for v in vo if v[0]==c))+0.05
-    bloco(t0,t0+DCARD,n,txt)
+    bloco(t0,t0+(cd[4] if len(cd)>4 else DCARD),n,txt)
 # fim: os 6 cartões entram um a um numa grelha 3x2 + caixa dos selos por cima
 LOGO=Image.open('/mnt/project-files/colecao-continente-story/logo_continente_nome.png').convert('RGBA')
 fP1=font('Montserrat-SemiBold.ttf',46); fP2=font('Montserrat-Black.ttf',104)
 def promo(gy):
     l1=text_img('20 € EM COMPRAS',fP1,ESP,0.08); l2=text_img('= 1 SELO',fP2,BURG,0.0)
-    lw=int(260*K); lg=LOGO.resize((lw,int(LOGO.height*lw/LOGO.width)),Image.LANCZOS)
-    pad=int(40*K); bw=max(l1.width,l2.width,lw)+2*pad
-    bh=pad+lg.height+int(34*K)+l1.height+int(24*K)+l2.height+pad
+    pad=int(40*K); bw=max(l1.width,l2.width)+2*pad
+    bh=pad+l1.height+int(24*K)+l2.height+pad
     box=Image.new('RGBA',(bw,bh),(0,0,0,0)); d=ImageDraw.Draw(box); d.rounded_rectangle((0,0,bw-1,bh-1),radius=int(30*K),fill=CHAMP)
-    y=pad; box.alpha_composite(lg,((bw-lw)//2,y)); y+=lg.height+int(34*K)
+    y=pad
     box.alpha_composite(l1,((bw-l1.width)//2,y)); y+=l1.height+int(24*K); box.alpha_composite(l2,((bw-l2.width)//2,y))
     return box
 g0,g1=first(GRID[0])+0.25,first(GRID[1])
-cw,chh=SMALL['bundt'].size; gp=int(22*K); gx=W//2-(3*cw+2*gp)//2
-bx=promo(0); totH=bx.height+int(30*K)+2*chh+gp; by=H//2-totH//2; gy=by+bx.height+int(30*K)
+cw,chh=SMALL['bundt'].size; gp=int(18*K); gx=W//2-(3*cw+2*gp)//2
+bx=promo(0); totH=bx.height+int(24*K)+2*chh+gp; by=int(1490*K)-totH; gy=by+bx.height+int(24*K); BLK.append((g0,g1,0))
 add(g0,g1,bx,W//2,by,'ma')
 for i,n in enumerate(ORDER):
     ti=g0+0.1+i*0.18; add(ti,g1,SMALL[n],gx+(i%3)*(cw+gp),gy+(i//3)*(chh+gp)); CLK.append(ti)
@@ -163,33 +171,51 @@ TEC=[]
 fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,int(LOGO.height*LWc/LOGO.width)),Image.LANCZOS)
 def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05<=src<=b+0.05)
 for clip,src in COLE:
-    t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7; yT=int(222*K)
-    full=text_img(T1,fCol,WW,0.0); reg=frame_rgb(t0+0.6)[yT:yT+full.height,W//2-full.width//2:W//2+full.width//2].reshape(-1,3); Lm=lum(reg)
-    col=WW if cr(lum(WW[:3]),np.percentile(Lm,80))>=cr(lum(ESP[:3]),np.percentile(Lm,20)) else ESP
+    t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7
+    f2=font('Montserrat-Black.ttf',96); l2=text_img('CONTINENTE',f2,BURG,-0.02)
+    full=text_img(T1,fCol,WW,0.0); yT=int(1490*K)-full.height-int(18*K)-l2.height
+    reg=frame_rgb(t0+0.6)[yT:int(1490*K),W//2-l2.width//2:W//2+l2.width//2]
+    col=pick(reg,False); hc=hcol(reg); l2=text_img('CONTINENTE',f2,hc,-0.02)
     full=text_img(T1,fCol,col,0.0); x0=W//2-full.width//2
     for k in range(1,len(T1)+1):
         part=text_img(T1[:k],fCol,col,0.0); lay=Image.new('RGBA',(full.width+int(20*K),full.height+int(10*K)),(0,0,0,0))
         lay.alpha_composite(part,(0,lay.height-part.height-int(5*K)))
         if k<len(T1): lay.alpha_composite(Image.new('RGBA',(int(5*K),full.height),col),(part.width+int(6*K),int(5*K)))
         L.append((t0+(k-1)/cps,t0+k/cps if k<len(T1) else t1,lay,x0,yT))
-    add(te,t1,LGc,W//2,yT+full.height+int(26*K),'ma'); TEC.append((t0,te))
-    print('coleção',clip,round(t0,2),'cor','branco' if col==WW else 'espresso')
+    add(te,t1,l2,W//2,yT+full.height+int(18*K),'ma'); TEC.append((t0,te)); BLK.append((t0,t1,0))
+    print('coleção',clip,round(t0,2))
 def ysub(t0,t1):
     for a,b,yb in BLK:
         if a<t1 and b>t0: return yb+int(36*K)
     return YSUB
-for c,a,b,txt in SUBS: sub(T(c,a),T(c,b),txt)
-for (c,a,b,t0),v in zip(vo,VO): sub(t0,t0+(b-a)-0.02,v[5])
+exec(open('/tmp/claude-0/coleccao/src3/caps.py').read())
 # ---------- 3. render ----------
 L.sort(key=lambda z:z[0])
 dec=subprocess.Popen(['ffmpeg','-v','error','-i',B+'/base.mov','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
    '-c:v','libx264','-preset','medium','-crf','23' if K==1 else '16','-pix_fmt','yuv420p',B+'/v.mp4'],stdin=subprocess.PIPE)
 cache={}; n=0
+LB.sort(key=lambda z:z[0]); cacheB={}
+mdec=None
+if LB:
+    mi=[]; fcm=[f'color=black:s={W}x{H}:r={FPS}:d={DUR:.3f},format=gray[b0]']
+    for j,(m0,p) in enumerate(MSK):
+        mi+=['-itsoffset',f'{m0:.3f}','-i',p]; fcm.append(f'[{j}:v]scale={W}:{H},format=gray[m{j}];[b{j}][m{j}]overlay=eof_action=pass[b{j+1}]')
+    mdec=subprocess.Popen(['ffmpeg','-v','error',*mi,'-filter_complex',';'.join(fcm),'-map',f'[b{len(MSK)}]','-f','rawvideo','-pix_fmt','gray','-'],stdout=subprocess.PIPE)
 while True:
     raw=dec.stdout.read(W*H*3)
     if len(raw)<W*H*3: break
     t=(n+0.5)/FPS; n+=1
+    mraw=mdec.stdout.read(W*H) if mdec else None
+    actB=tuple(i for i,(a,b,_,_,_) in enumerate(LB) if a<=t<b)
+    if actB and mraw and len(mraw)==W*H:
+        if actB not in cacheB:
+            cacheB.clear(); ov=Image.new('RGBA',(W,H),(0,0,0,0))
+            for i in actB: _,_,im,x,y=LB[i]; ov.alpha_composite(im,(x,y))
+            o=np.asarray(ov).astype(np.float32); cacheB[actB]=(o[...,:3],o[...,3:4]/255)
+        rgb,al=cacheB[actB]; m=np.frombuffer(mraw,np.uint8).reshape(H,W,1).astype(np.float32)/255
+        a2=al*(1-m); f=np.frombuffer(raw,np.uint8).reshape(H,W,3).astype(np.float32)
+        raw=(f*(1-a2)+rgb*a2).astype(np.uint8).tobytes()
     act=tuple(i for i,(a,b,_,_,_) in enumerate(L) if a<=t<b)
     if act:
         if act not in cache:

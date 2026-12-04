@@ -81,7 +81,7 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
 LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
 TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8825'),('mini hambúrgueres','8873','8875'),('granola de coco e limão','8881','8900'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
 
-CARDS=[('8815',3.0,'bundt','FRANGO ASSADO'),('8829',13.1,'desmontavel','TORTA DE BATATA'),('8868',17.08,'redondos','MINI HAMBÚRGUERES'),('8897',None,'retangular','GRANOLA'),('8903',12.60,'bolo_ingles','PÃO DE FORMA'),('8908',0.24,'quadrados','MADALENAS')]
+CARDS=[('8815',3.0,'bundt','FRANGO ASSADO'),('8829',13.1,'desmontavel','TORTA DE BATATA'),('8868',17.08,'redondos','MINI HAMBÚRGUERES'),('8897',None,'retangular','GRANOLA',1.7),('8903',12.60,'bolo_ingles','PÃO DE FORMA'),('8908',0.24,'quadrados','MADALENAS')]
 DCARD=2.6
 GRID=('8935','8936')
 COLE=[('8897',21.6),('8898',52.7)]
