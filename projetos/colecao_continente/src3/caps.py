@@ -51,7 +51,7 @@ def hcol(reg):
 LB=[]; USED=set()
 OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
 GW=(g0,g1); FC=[None]
-MAN={'selo':dict(al='c',y=1330),'que depois podem':dict(al='l',y=1360),'usar para':dict(al='l',y=1360),
+MAN={'cada 20':dict(al='c',y=800),'em compras':dict(al='c',y=800),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=1330),'que depois podem':dict(al='l',y=1360),'usar para':dict(al='l',y=1360),
      'obter esta':dict(al='r',y=1420),'torta de batata':dict(al='c',y=1330),'granola de coco e limão':dict(al='c',y=1330,col='burg'),
      'para esta receita':dict(al='c',y=1330,col='hl'),'250 graus':dict(al='c',y=1340,size=1.45)}
 def man(words):
