@@ -132,7 +132,10 @@ def pick(reg,dark_first=False):
     cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
     return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    return max([BURG,ESP,WW,CHAMP],key=lambda c:worst(c,reg)+(0.3 if c==BURG else 0))
+    Lm=lum(reg.reshape(-1,3)); m=np.percentile(Lm,50)
+    if cr(lum(BURG[:3]),m)>=3: return BURG
+    if cr(lum(CHAMP[:3]),m)>=2.2: return CHAMP
+    return max([WW,ESP],key=lambda c:cr(lum(c[:3]),m))
 def bloco(t0,t1,n,txt):
     c=ONE[n] if n else Image.new('RGBA',(1,1),(0,0,0,0)); nm=text_img(txt,fRec,WW,0.03)
     th=int(46*K); gap=int(28*K) if n else 0; top=int(1490*K)-(th+gap+c.height)
@@ -168,12 +171,13 @@ TEC=[]
 # 'coleção Continente' na voz: COLEÇÃO em máquina de escrever + nome CONTINENTE por baixo, em cima ao centro (como no story)
 fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,int(LOGO.height*LWc/LOGO.width)),Image.LANCZOS)
 def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05<=src<=b+0.05)
+COLY={'8898':1580}
 for clip,src in COLE:
     t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7
     f2=font('Montserrat-Black.ttf',96); l2=text_img('CONTINENTE',f2,BURG,-0.04)
-    full=text_img(T1,fCol,WW,-0.03); yT=int(1490*K)-full.height-int(18*K)-l2.height
+    full=text_img(T1,fCol,WW,-0.03); yT=int(COLY.get(clip,1490)*K)-full.height-int(18*K)-l2.height
     reg=frame_rgb(t0+0.6)[yT:int(1490*K),W//2-l2.width//2:W//2+l2.width//2]
-    col=pick(reg,False); hc=hcol(reg); l2=text_img('CONTINENTE',f2,hc,-0.04)
+    col=hc=BURG; l2=text_img('CONTINENTE',f2,hc,-0.04)
     full=text_img(T1,fCol,col,-0.03); x0=W//2-full.width//2
     for k in range(1,len(T1)+1):
         part=text_img(T1[:k],fCol,col,-0.03); lay=Image.new('RGBA',(full.width+int(20*K),full.height+int(10*K)),(0,0,0,0))

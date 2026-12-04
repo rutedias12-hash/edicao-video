@@ -37,11 +37,26 @@ SAFE_T,SAFE_B,SAFE_L,SAFE_R=int(230*K),int(1490*K),int(70*K),int(950*K)
 def worst(col,reg):
     Lm=lum(reg.reshape(-1,3)); c=lum(col[:3]); return min(cr(c,np.percentile(Lm,q)) for q in (15,50,85))
 def pick(reg,dark_first=False):
-    cands=[BURG,ESP,WW] if dark_first else [WW,ESP]
+    if FC[0] and not dark_first: return FC[0]
+    if not dark_first:
+        m=np.percentile(lum(reg.reshape(-1,3)),50); return max([WW,ESP],key=lambda c:cr(lum(c[:3]),m))
+    cands=[BURG,ESP,WW]
     return max(cands,key=lambda c:worst(c,reg)+(0.3 if dark_first and c==BURG else 0))
 def hcol(reg):
-    return max([BURG,ESP,WW,CHAMP],key=lambda c:worst(c,reg)+(0.3 if c==BURG else 0))
-LB=[]; USED=set(); GW=(g0,g1)
+    if FC[0]: return FC[0]
+    Lm=lum(reg.reshape(-1,3)); m=np.percentile(Lm,50)
+    if cr(lum(BURG[:3]),m)>=3: return BURG
+    if cr(lum(CHAMP[:3]),m)>=2.2: return CHAMP
+    return max([WW,ESP],key=lambda c:cr(lum(c[:3]),m))
+LB=[]; USED=set()
+OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
+GW=(g0,g1); FC=[None]
+MAN={'selo':dict(al='c',y=1330),'que depois podem':dict(al='l',y=1360),'usar para':dict(al='l',y=1360),
+     'obter esta':dict(al='r',y=1420),'torta de batata':dict(al='c',y=1330),'granola de coco e limão':dict(al='c',y=1330,col='burg'),
+     'para esta receita':dict(al='c',y=1330,col='hl'),'250 graus':dict(al='c',y=1340,size=1.45)}
+def man(words):
+    tx=' '.join(words).lower().strip(',.?!')
+    return next((v for k,v in MAN.items() if tx.startswith(k)),None)
 def headtop(t):
     for m0,p in MSK:
         if m0<=t<=m0+dict(MSKD)[m0]:
@@ -71,8 +86,10 @@ LAYS=['side_l','front','side_r','front']; li=[0]
 def place(ch,t1):
     t0=ch[0][0]; words=[w for _,w in ch]; iskey=[norm(w) in KEY for w in words]
     fr=frame_rgb(min(t0+0.15,DUR-0.05))
-    hy=headtop(t0) if masked(t0,t1) and any(iskey) and mend(t0) not in USED else None
-    if hy is not None and hy-SAFE_T>=int(120*K): lay='behind'; t1=min(t1,mend(t0)); USED.add(mend(t0))
+    hy=headtop(t0) if not man(words) and masked(t0,t1) and any(iskey) and mend(t0) not in USED else None
+    if man(words): lay='man'
+    elif hy is not None and hy-SAFE_T>=int(120*K): lay='behind'; t1=min(t1,mend(t0)); USED.add(mend(t0))
+    elif man(words): lay='man'
     elif words==['250 graus']: lay='front'
     elif GW[0]<=t0<GW[1]: lay='top'
     else:
@@ -86,9 +103,10 @@ def place(ch,t1):
         def sc(k):
             y0_,y1_,x0_,x1_=R[k]; return min(max(worst(c,f_[y0_:y1_,x0_:x1_]) for c in (WW,ESP)) for f_ in (fr,fr2))
         S_={k:sc(k) for k in cands}
-        if lay not in S_ or S_[lay]<3.0: lay=max(S_,key=S_.get)
-        print('   contraste',{k:round(v,1) for k,v in S_.items()},'->',lay)
+        if lay not in S_ or S_[lay]<1.8: lay='low'  # sem leitura no sítio previsto: centro do terço inferior
+        print('   t',round(t0,2),'contraste',{k:round(v,1) for k,v in S_.items()},'->',lay)
     li[0]+=1
+    FC[0]=next((cc for (a_,b_,w_),cc in OVR.items() if a_<=t0<b_ and ' '.join(words).lower().startswith(w_)),None)
     items=[]  # (img, x, y) por palavra
     if lay=='behind':
         f=fBig; up=[w.upper().strip(',.?!') for w in words]
@@ -124,12 +142,23 @@ def place(ch,t1):
         ims=[text_img(w,fFrK if norm(w) in KEY else fFr,(hcol(reg) if norm(w) in KEY else col),-0.06) for w in words]; sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x=W//2-tw//2
         for i in ims: items.append((i,x,y)); x+=i.width+sp
     else:
-        y=int(1180*K); reg=fr[y:y+int(90*K),SAFE_L:SAFE_R]; col=pick(reg,False); hc=hcol(reg)
-        ims=[text_img(w,fFrK if k else fFr,hc if k else col,-0.06) for w,k in zip(words,iskey)]
+        M=man(words) if lay=='man' else {}
+        y=int((M.get('y') or ((1150 if blocked(t0,t1) else 1330) if lay=='low' else (1100 if blocked(t0,t1) else 1180)))*K); reg=fr[y:y+int(90*K),int(W*0.25):int(W*0.75)]; col=pick(reg,False); hc=hcol(reg)
+        if M.get('col')=='hl': col=hc=BURG if cr(lum(BURG[:3]),np.percentile(lum(reg.reshape(-1,3)),50))>=cr(lum(CHAMP[:3]),np.percentile(lum(reg.reshape(-1,3)),50)) else CHAMP
+        z=M.get('size',1); fa=ImageFont.truetype(fFr.path,int(fFr.size*z)); fb=ImageFont.truetype(fFrK.path,int(fFrK.size*z))
+        ims=[text_img(w,fb if k else fa,hc if k else col,-0.06) for w,k in zip(words,iskey)]
         sp=int(18*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
         if tw>SAFE_R-SAFE_L:
             sc=(SAFE_R-SAFE_L)/tw; ims=[i.resize((max(1,int(i.width*sc)),max(1,int(i.height*sc))),Image.LANCZOS) for i in ims]; sp=int(sp*sc); tw=sum(i.width for i in ims)+sp*(len(ims)-1)
-        x=W//2-tw//2; base=max(i.height for i in ims)
+        al=M.get('al','c'); x=SAFE_L if al=='l' else (SAFE_R-tw if al=='r' else W//2-tw//2); base=max(i.height for i in ims)
+        # cor medida exatamente onde o texto fica (dois momentos do bloco)
+        if M.get('col')=='burg':
+            ims=[text_img(w,fb if k else fa,BURG,-0.06).resize(o.size,Image.LANCZOS) for (w,k),o in zip(zip(words,iskey),ims)]
+        elif not FC[0] and M.get('col')!='hl':
+            rr=np.concatenate([f_[y:y+base,max(0,x):min(W,x+tw)].reshape(-1,3) for f_ in (fr,frame_rgb(min((t0+t1)/2,DUR-0.05)))])
+            col=pick(rr,False); hc=hcol(rr)
+            ims=[text_img(w,fb if k else fa,hc if k else col,-0.06) for w,k in zip(words,iskey)]
+            if tw>SAFE_R-SAFE_L: ims=[i.resize((max(1,int(i.width*sc)),max(1,int(i.height*sc))),Image.LANCZOS) for i in ims]
         for i in ims: items.append((i,x,y+base-i.height)); x+=i.width+sp
     # cada palavra só aparece (e fica até ao fim do bloco)
     for k,((t,_),(im,x,y)) in enumerate(zip(ch,items)):
@@ -157,4 +186,6 @@ def build_caps(entries):
         print('legenda',place(c,t1),' '.join(w for _,w in c))
 ENT=[(timed(c,a,b,txt,lambda s,c=c:T(c,s)),txt) for c,a,b,txt in SUBS]
 ENT+=[(timed(c,a,b,v[5],lambda s,a=a,t0=t0:t0+s-a),v[5]) for (c,a,b,t0),v in zip(vo,VO)]
+_CL={cl for cl,_ in COLE}
+ENT=[((([(t,w) for t,w in ws if not (any(abs(t-tvo(cl,sr))<1.2 for cl,sr in COLE) and norm(w) in ('coleção','continente'))]),te),tx) for (ws,te),tx in ENT]
 build_caps(ENT)
