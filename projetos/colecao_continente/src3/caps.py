@@ -51,7 +51,7 @@ def hcol(reg):
 LB=[]; USED=set()
 OVR={(10,16,'em compras'):ESP,(12,14.5,'continente'):CHAMP,(7,9.5,'tenho-vos'):CHAMP,(7,9.5,'que esta'):CHAMP,(36,39,'também da'):CHAMP,(13,17,'selo'):CHAMP}  # cores pedidas pela Rute (taupe = Espresso, creme = Champagne)
 GW=(g0,g1); FC=[None]
-MAN={'cada 20':dict(al='l',y=800),'em compras':dict(al='l',y=800),'vocês recebem':dict(apron=1),'madalenas de laranja':dict(al='c',y=1420),'vamos utilizar':dict(al='c',y=1620),'bolo inglês':dict(al='c',y=1520),'artigos da':dict(al='l',y=560),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=870,size=2.3),'que depois podem':dict(apron=1),'usar para':dict(apron=1),
+MAN={'cada 20':dict(al='l',y=800),'em compras':dict(al='l',y=800),'vocês recebem':dict(apron=1),'madalenas de laranja':dict(al='c',y=1420),'vamos utilizar':dict(al='c',y=1620),'não têm pfas':dict(al='c',y=1615),'bolo inglês':dict(al='c',y=1520),'artigos da':dict(al='l',y=560),'continente':dict(al='c',y=800),'feito':dict(al='c',y=880),'selo':dict(al='c',y=870,size=2.3),'que depois podem':dict(apron=1),'usar para':dict(apron=1),
      'obter esta':dict(apron=1),'torta de batata':dict(al='c',y=1440),'granola de coco e limão':dict(al='c',y=420,col='burg'),'hambúrgueres':dict(al='c',y=1440),'também da':dict(al='l',y=820),'e aguentam':dict(al='l',y=260),'uma temperatura':dict(al='l',y=260),'temperatura':dict(al='l',y=260),'máxima':dict(al='l',y=260),
      'para esta receita':dict(al='c',y=1500,col='hl',burg='receita'),'250 graus':dict(al='c',y=1340,size=1.45)}
 def man(words):
