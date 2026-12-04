@@ -39,7 +39,7 @@ seg([('8934',4.58,6.34,'A melhor parte é que por cada 20 €'),('8934',6.34,7.5
 own('8822',1.85,2.42)
 # torta
 own('8824',2.70,3.86)
-br('8826',2.0); br('8826',7.4)
+br('8825',7.0,2.0,'mute')
 own('8829',13.10,15.50)
 seg([('8840',12.36,16.50,'não precisamos utilizar gordura nenhuma porque as formas são antiaderentes')],
     [('8839',25.0),('8839',37.8),('8841',6.5),('8841',36.0),('8842',2.0),('8842',13.5)])
@@ -79,4 +79,4 @@ SUBS=[('8801',0.00,0.68,'Quem é que vos disse'),('8801',0.68,1.66,'que para com
       ('8908',0.24,1.80,'Para esta receita vamos utilizar'),('8908',1.80,3.40,'esta aqui aos quadradinhos'),
       ('8936',52.36,53.20,'E lembrem-se,'),('8936',53.20,55.66,'a melhor forma é cozinhar ao nosso jeito')]
 LAB=[('8815',3.0,'FORMA BUNDT'),('8829',13.1,'FORMA DESMONTÁVEL'),('8868',17.08,'FORMA DE MUFFINS'),('8897',None,'FORMA RETANGULAR'),('8903',12.60,'FORMA DE BOLO INGLÊS'),('8908',0.24,'FORMA AOS QUADRADINHOS')]
-TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8826'),('mini hambúrgueres','8873','8875'),('granola de coco e limão','8881','8900'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
+TITLES=[('frango assado','8814','8814'),('torta de batata','8824','8825'),('mini hambúrgueres','8873','8875'),('granola de coco e limão','8881','8900'),('pão de forma','8903','8903'),('madalenas','8914','8916')]
