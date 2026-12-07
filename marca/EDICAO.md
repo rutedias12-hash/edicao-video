@@ -31,3 +31,11 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-07 — vlog "christmas bedding" (lençóis de Natal) — pedidos da Rute:
+  vídeo abaixo de 1 min; planos de b-roll curtos (~0,5 s no ecrã) e acelerados (1,2–1,3x) para haver poucos silêncios;
+  a voz pode seguir por cima dos planos seguintes mesmo que não bata com o momento (sem pausas entre frases);
+  tirar frases de enchimento ("life changing", "de fazer a cama", explicações repetidas) e acabar logo na última palavra;
+  título mais elegante e "catchy": "vlog" grande em Sloop (burgundy, atrás dela de forma moderada) + subtítulo
+  em maiúsculas pequenas espaçadas (Montserrat SemiBold, letter-spacing 0,32em) com a palavra-chave em Sloop ("Natal");
+  o subtítulo fica sempre à frente dela; legendas a negrito (SemiBold), mas os destaques em Sloop sem negrito;
+  nenhuma legenda pode desaparecer no corte de um plano (fica até à palavra seguinte); sem efeitos sonoros que ela não peça.
