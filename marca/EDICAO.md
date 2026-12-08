@@ -31,3 +31,13 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-08 — yap "irritações na maternidade" — título do yap: Montserrat Bold em minúsculas, alinhado à esquerda em cima,
+  letras e linhas apertadas, máquina de escrever; palavra-chave a Burgundy; a última palavra pode ficar maior e ATRÁS da Rute
+  (desde que se leia). Maiúsculas espaçadas + Sloop centrados pareceram "amadores".
+  Legendas palavra a palavra cor de cru (Winter White); destaques alternam Sloop Burgundy e maiúsculas grandes Espresso.
+  Falas de outras pessoas que a Rute reproduz: frase inteira (1–2 linhas), entre aspas, em itálico, não palavra a palavra.
+  Quando enumera exemplos (ex.: "bom dia, boa tarde…"), mostrar uma lista que se vai preenchendo, com clique.
+  Rótulo de cada ponto ao lado do número grande, com o texto que ela pedir (pode ter 2–3 linhas), durante o ponto todo.
+  Nunca deixar pedaços de fala muito curtos entre cortes (parece um "glitch"): juntar pausas < 0,45 s.
+  Tirar respirações e pausas entre frases; velocidade 1,1x foi a escolhida no fim (pediu-a ela).
+  Fecho escrito no modelo do título: "concordam?" + subtítulo "COMENTEM AS VOSSAS IRRITAÇÕES".
