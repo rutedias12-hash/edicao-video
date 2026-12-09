@@ -31,3 +31,8 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-09 — cobertor elétrico (yap orgânico) — máx. 40–45 s; enquanto fala para a câmara entram clipes dela a fazer o que diz
+  (B-roll à velocidade real, 0,5–1 s cada, cortado depois de o movimento começar e antes de acabar, a acompanhar a fala).
+  Nunca planos com menos de 0,5 s entre B-roll e cara (a Rute vê-os como "glitches"); destaques em Sloop sem auréola/efeito à volta.
+  Evitar palavras repetidas próximas (ex.: "ligarem… ligarem"); sem pausas na frase do apelo final; acabar no beijinho, se existir.
+  Gancho reaproveitado de outro vídeo: começar logo no plano em que ela fala, sem restos do plano anterior.
