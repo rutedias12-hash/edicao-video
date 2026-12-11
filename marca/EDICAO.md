@@ -31,3 +31,11 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-11 — campanha C&A Natal (reels + 3 stories) — o que a Rute corrigiu:
+  B-roll sem acelerar: encurtar os planos; voz dela sempre por trás (sem silêncios). Transições cortadas ao fotograma
+  (porta cortada a meio do fecho, sem speed ramp). Som duplicado: se a voz vem de um clipe, calar o som desse clipe nos planos.
+  Legendas dinâmicas (blocos até 3 palavras com "pop"), SEM contorno. Títulos de stories estilo vlog (Montserrat SemiBold enorme
+  Burgundy à esquerda, à máquina, só 3 s); nunca Montserrat + Sloop sobrepostos. Perguntas para sondagem: pílula discreta
+  Winter White, Montserrat Medium Espresso, sem destaques.
+  Marcas de terceiros (ex.: YSL, Loewe) desfocadas em todos os conteúdos de campanha — desfoque fixo na mala com recorte da Rute
+  por cima (mediapipe selfie_multiclass, classes cabelo/pele/roupa; a classe "acessórios" apanha malas).
