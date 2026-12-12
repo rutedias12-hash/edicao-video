@@ -31,3 +31,9 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-11 — campanha KIK (mesa de Natal) — marca parceira: o nome da marca (KIK) nas legendas e no story vai SEMPRE em Montserrat Bold maiúsculas, na cor do logótipo, e enorme para chamar a atenção.
+  Legendas no terço superior; nomes dos artigos discretos (só texto Winter White centrado, sem caixa).
+  Preços só no B-roll da loja (etiqueta clara, preço Burgundy), nunca durante a montagem em casa; B-roll da loja rápido (0,6–0,7 s), mesmo que as etiquetas passem depressa.
+  Story de campanha: 10 s, sem mostrar o resultado final; acabar com "O RESULTADO FINAL? vê o vídeo completo no meu perfil". Lettering do story ao centro, maiúsculas finas espaçadas, linhas juntas.
+  Fecho do reel: voz do desafio já por cima do último B-roll e terminar com ela a dizer que responde aos comentários; texto final a incentivar comentários.
+  Técnico: cada pedaço de voz acaba DEPOIS do fim da última palavra (não cortar "gast…"); confirmar que cada plano tem os fotogramas todos (clipe curto = som dessincronizado).
