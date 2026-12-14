@@ -31,3 +31,11 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-14 — Sidul (reels de receita com a mãe) — gancho com suspense: pergunta "Tá bom?" com zoom só na cara da Rute
+  (nunca imagem parada), depois efeito REWIND (camcorder, som de fita) para "umas horas antes" e a receita; a resposta
+  da mãe fica para o fim. Títulos precisam de leitura: Montserrat Bold Winter White sobre véu Espresso em degradê no topo.
+  Música baixa (~-33 LUFS) com sidechain por baixo da voz. O vídeo acaba no FOTOGRAMA exato do momento final
+  (ex.: as mãos a tocarem-se no high five), não no som nem depois. Slogan de marca: linhas juntas, alinhadas à direita,
+  palavra-chave em Sloop muito grande sobreposta à linha de cima. Imagens de produto: usar as oficiais do briefing (PDF).
+  Close-ups de pormenor (açúcar a cair) por cima da palavra dita. Stories: B-roll da receita só com música; cartão final
+  com os produtos sem fundo sobre o vídeo desfocado.
