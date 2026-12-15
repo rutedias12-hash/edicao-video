@@ -34,8 +34,9 @@ for t in [2.09,16.67,42.89,62.6]: EDL.append(('8803',t-0.27,t+0.15,'own',VS,{}))
 EDL.append(('8804',1.53,2.45,'own',VS,{}))
 # frango
 own('8814',4.70,8.20)
-seg([('8934',4.58,6.34,'A melhor parte é que por cada 20 €'),('8934',6.34,7.56,'em compras no Continente,'),('8934',7.56,8.90,'vocês recebem um selo'),('8934',8.90,10.95,'que depois podem usar para'),('8934',16.52,17.52,'obter esta coleção')],
-    [('8815',3.0),('8815',21.0),('8815',27.6),('8817',2.0),('8820',19.8),('8820',27.0),('8820',56.0),('8820',67.0),('8820',100.2),('8820',130.0)])
+# 2026-12-15: voz nova da Rute (áudio enviado) em vez da parte dos selos
+seg([('NOVO',0.55,1.72,'Afinal, não é todos os dias'),('NOVO',1.72,3.64,'que vemos fazer um frango assado numa forma de bundt,'),('NOVO',3.64,4.85,'mas aqui estamos nós.')],
+    [('8815',3.0),('8815',21.0),('8817',2.0),('8820',19.8),('8820',27.0),('8820',56.0),('8820',67.0),('8820',100.2)])
 own('8822',1.85,2.42)
 # torta
 own('8824',2.70,3.86)

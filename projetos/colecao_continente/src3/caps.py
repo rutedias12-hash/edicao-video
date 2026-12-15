@@ -76,14 +76,35 @@ def chunks(words):
             if cur: out.append(cur); cur=[]
             out.append([(t,w)]); continue
         cur.append((t,w))
-        if len(cur)>=3 or sum(len(x) for _,x in cur)>=14 or w[-1] in ',.?!': out.append(cur); cur=[]
+        if len(cur)>=3 or sum(len(x) for _,x in cur)>=16 or w[-1] in ',.?!': out.append(cur); cur=[]
     if cur:
         if out and len(cur)==1 and len(out[-1])<3: out[-1]+=cur
         else: out.append(cur)
     return out
 def blocked(t0,t1): return any(a<t1 and b>t0 for a,b,_ in BLK)
 LAYS=['side_l','front','side_r','front']; li=[0]
+UNI=True
+fU=font('Montserrat-Black.ttf',78); fUK=fU
+def uw(w,col):
+    # palavra com altura fixa (mesma linha de base para todas as palavras)
+    asc,desc=fU.getmetrics(); tr=-0.03*fU.size; xs=[];x=0
+    for c_ in w: xs.append(x); x+=fU.getlength(c_)+tr
+    im=Image.new('RGBA',(int(x)+int(10*K),asc+desc),(0,0,0,0)); d=ImageDraw.Draw(im)
+    for x_,c_ in zip(xs,w): d.text((x_,0),c_,font=fU,fill=col)
+    bb=im.getbbox(); return im.crop((bb[0],0,bb[2],im.height)) if bb else im
+def place_uni(ch,t1):
+    # legendas simples e iguais: mesma letra, tamanho e sítio (centro do terço inferior), palavra a palavra
+    t0=ch[0][0]; words=[w for _,w in ch]; iskey=[norm(w) in KEY for w in words]
+    y=int((1150 if blocked(t0,t1) else 1320)*K)
+    ims=[uw(w,WW) for w in words]
+    sp=int(20*K); tw=sum(i.width for i in ims)+sp*(len(ims)-1); x0=W//2-tw//2; bh=max(i.height for i in ims)
+    rr=np.concatenate([f_[y:y+bh,max(0,x0):min(W,x0+tw)].reshape(-1,3) for f_ in (frame_rgb(min(t0+0.1,DUR-0.05)),frame_rgb(min((t0+t1)/2,DUR-0.05)))])
+    Lr=lum(rr); col=max([WW,ESP],key=lambda c:min(cr(lum(c[:3]),np.percentile(Lr,q)) for q in (20,50,80)))
+    ims=[uw(w,col) for w in words]; x=x0
+    for (t,_),im in zip(ch,ims): L.append((t,t1,im,int(x),int(y+bh-im.height))); x+=im.width+sp
+    return 'uni '+('branco' if col==WW else 'castanho')
 def place(ch,t1):
+    if UNI: return place_uni(ch,t1)
     t0=ch[0][0]; words=[w for _,w in ch]; iskey=[norm(w) in KEY for w in words]
     fr=frame_rgb(min(t0+0.15,DUR-0.05))
     hy=headtop(t0) if not man(words) and masked(t0,t1) and any(iskey) and mend(t0) not in USED else None
