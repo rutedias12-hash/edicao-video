@@ -222,4 +222,29 @@ ENT=[(timed(c,a,b,txt,lambda s,c=c:T(c,s)),txt) for c,a,b,txt in SUBS]
 ENT+=[(timed(c,a,b,v[5],lambda s,a=a,t0=t0:t0+s-a),v[5]) for (c,a,b,t0),v in zip(vo,VO)]
 _CL={cl for cl,_ in COLE}
 ENT=[((([(t,w) for t,w in ws if not (any(abs(t-tvo(cl,sr))<1.2 for cl,sr in COLE) and norm(w) in ('coleção','continente'))]),te),tx) for (ws,te),tx in ENT]
-build_caps(ENT)
+from PIL import ImageFilter
+fC=font('Montserrat-SemiBold.ttf',46); CY=int(1470*K)  # base da última linha: sempre no mesmo sítio
+def cine_img(txt):
+    # legenda de cinema: branco, letra pequena, sombra suave; 1 ou 2 linhas centradas
+    ws=txt.split(); maxw=int(880*K)
+    lines=[txt] if fC.getlength(txt)<=maxw else (lambda k:[' '.join(ws[:k]),' '.join(ws[k:])])(min(range(1,len(ws)),key=lambda k:abs(fC.getlength(' '.join(ws[:k]))-fC.getlength(' '.join(ws[k:])))))
+    asc,desc=fC.getmetrics(); lh=int(fC.size*1.25); pad=int(26*K)
+    w=int(max(fC.getlength(l) for l in lines))+2*pad; h=lh*(len(lines)-1)+asc+desc+2*pad
+    sh=Image.new('RGBA',(w,h),(0,0,0,0)); tx=Image.new('RGBA',(w,h),(0,0,0,0)); ds=ImageDraw.Draw(sh); dt=ImageDraw.Draw(tx)
+    for i,l in enumerate(lines):
+        x=(w-fC.getlength(l))/2; y=pad+i*lh
+        ds.text((x+1*K,y+2*K),l,font=fC,fill=(0x1E,0x16,0x12,255)); dt.text((x,y),l,font=fC,fill=WW)
+    wide=sh.filter(ImageFilter.GaussianBlur(9*K)); tight=sh.filter(ImageFilter.GaussianBlur(2*K))
+    wide.putalpha(wide.getchannel('A').point(lambda a:min(255,int(a*1.6))))
+    out=Image.new('RGBA',sh.size,(0,0,0,0)); out.alpha_composite(wide); out.alpha_composite(tight); out.alpha_composite(tx)
+    return out,pad+(len(lines)-1)*lh+asc
+def build_cine(entries):
+    items=sorted([(ws[0][0],te,' '.join(w for _,w in ws)) for (ws,te),tx in entries if ws],key=lambda z:z[0])
+    for i,(t0,te,txt) in enumerate(items):
+        nxt=items[i+1][0] if i+1<len(items) else DUR
+        t1=min(nxt,te+0.3); im,base=cine_img(txt)
+        L.append((t0,t1,im,W//2-im.width//2,CY-base)); print('legenda cinema',round(t0,2),txt)
+if UNI:
+    ENT0=[(timed(c,a,b,txt,lambda s,c=c:T(c,s)),txt) for c,a,b,txt in SUBS]+[(timed(c,a,b,v[5],lambda s,a=a,t0=t0:t0+s-a),v[5]) for (c,a,b,t0),v in zip(vo,VO)]
+    build_cine(ENT0)
+else: build_caps(ENT)

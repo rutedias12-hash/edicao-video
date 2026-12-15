@@ -138,7 +138,7 @@ def hcol(reg):
     return max([WW,ESP],key=lambda c:cr(lum(c[:3]),m))
 def bloco(t0,t1,n,txt):
     c=ONE[n] if n else Image.new('RGBA',(1,1),(0,0,0,0)); nm=text_img(txt,fRec,WW,0.03)
-    th=int(46*K); gap=int(28*K) if n else 0; top=int((1560 if not n else 1490)*K)-(th+gap+c.height)
+    th=int(46*K); gap=int(28*K) if n else 0; top=int((1250 if not n else 1490)*K)-(th+gap+c.height)
     reg=frame_rgb(t0+0.5)[top:top+th+int(8*K),W//2-nm.width//2:W//2+nm.width//2].reshape(-1,3); Lm=lum(reg)
     col=max([WW,ESP],key=lambda cc:min(cr(lum(cc[:3]),np.percentile(Lm,q)) for q in (15,50,85)))
     nm=text_img(txt,fRec,col,0.03)
@@ -165,13 +165,13 @@ def promo(gy):
 g0,g1=first(GRID[0])+0.25,first(GRID[1])
 cw,chh=SMALL['bundt'].size; gp=int(18*K); gx=W//2-(3*cw+2*gp)//2
 # sem imagens dos produtos: fica só a caixa dos selos, no terço inferior
-bx=promo(0); by=int(1490*K)-bx.height; BLK.append((g0,g1,0))
+bx=promo(0); by=int(1250*K)-bx.height; BLK.append((g0,g1,0))
 add(g0,g1,bx,W//2,by,'ma'); CLK.append(g0)
 TEC=[]
 # 'coleção Continente' na voz: COLEÇÃO em máquina de escrever + nome CONTINENTE por baixo, em cima ao centro (como no story)
 fCol=font('Montserrat-SemiBold.ttf',76); LWc=int(330*K); LGc=LOGO.resize((LWc,int(LOGO.height*LWc/LOGO.width)),Image.LANCZOS)
 def tvo(clip,src): return next(t0+src-a for c,a,b,t0 in vo if c==clip and a-0.05<=src<=b+0.05)
-COLY={'8898':1580,'8897':560}
+COLY={'8898':1250,'8897':560}
 for clip,src in COLE:
     t0=tvo(clip,src); T1='COLEÇÃO'; cps=14; te=t0+len(T1)/cps; t1=te+1.7
     if clip=='8897': t1=min(t1,39.0)
