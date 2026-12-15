@@ -31,3 +31,11 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-09 — Andreia Professional (campanha, vlog) — guião dado pela Rute com os planos exatos por passo (clipe + segundos): seguir à risca,
+  aproximar (zoom) quando ela pede para não se ver corpo/expressão; se a voz for mais curta que os planos, acrescentar outra fala dela sobre o mesmo tema.
+  Explicações de rotina: só b-roll do passo (nunca ela a falar para a câmara); rótulo "Passo N / NOME" ao meio.
+  Provas (capturas do briefing): cartões de papel pequenos, por baixo do rosto, lado a lado e as duas visíveis, a entrar quase seguidas,
+  com clique suave de rato; não desfocar a imagem dela. Nome da gama na legenda completo de uma vez (não palavra a palavra).
+  Antes/depois: ecrã dividido em cima/baixo, câmara lenta 0,5x (clipes a 60 i/s). Cortar logo no fim da última palavra, sem pausas no fecho.
+  Exceção de cor desta campanha: títulos azul escuro (#1E2A5A, cor da gama), destaques a creme (Champagne), sem Sloop.
+  Stories sem voz: sem cartões/caixas; letra clara centrada no terço superior; títulos maiores do que o corpo; som de chuveiro em vez do som original.
