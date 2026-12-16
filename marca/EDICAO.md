@@ -31,3 +31,13 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-16 — campanha HomyCasa (vlog loja + 3 stories) —
+  Vlog em LOOP: começa com um movimento brusco de câmara e acaba com outro igual, para ligar o fim ao início.
+  B-roll sempre à velocidade real ("formiguinha" quando acelerado); o B-roll que mostra o artigo vai POR CIMA da voz que o apresenta.
+  Nome da loja/marca sempre em MAIÚSCULAS nas legendas. Legendas no terço superior no gancho e ao centro a partir da entrada na loja.
+  Cartões dos artigos (Champagne + Espresso) ficam durante todo o artigo; discretos e baixos (canto inferior esquerdo).
+  Música só a partir da entrada na loja; a voz tem de se perceber bem: música ~13 dB abaixo da voz (a marca queixou-se com 7 dB).
+  Stories só com música: cortes no compasso; story de loja tem de mostrar o nome inteiro da fachada (speed ramp); evitar planos com
+  bocas de incêndio/extintores; deixar o terço de baixo livre para a etiqueta de link do Instagram; imagens dela (ex.: mapa) entram
+  tal como estão, sem fundo, por cima dos clipes.
+  Feedback da marca: não dizer nomes de artigos que a marca não quer destacar (ex.: cadeiras, modelo da mesa) — confirmar nomes antes.
