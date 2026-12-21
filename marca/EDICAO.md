@@ -31,3 +31,10 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-21 — giveaway Roomba (15 s) — título do gancho todo em Montserrat (o Sloop sobreposto "não tem leitura"):
+  "GIVEAWAY" Espresso + "ROOMBA" Burgundy, mais uma etiqueta Burgundy com a data limite ("SÓ ATÉ 2 DE JANEIRO") para criar interesse.
+  Produto recortado sem fundo, ao lado do título, num círculo Champagne com etiqueta "O PRÉMIO".
+  Legendas: sempre Winter White; sobre parede clara levam uma sombra Espresso muito suave e desfocada (trocar a cor da legenda não se lia);
+  destaques em Sloop passam a Burgundy sobre fundo claro. Nomes de modelo e datas ficam juntos numa só legenda ("Roomba 515", "até dia 2 de janeiro").
+  Pedidos para seguir/comentar: cartões animados (fotos de perfil + nome, cursor a clicar "Seguir" → "A seguir"; comentário a escrever "@…").
+  B-roll de vídeos antigos: apagar as legendas gravadas; os títulos podem ficar. A pedido, tirar os estalos de sopro do microfone ("p", "b").
