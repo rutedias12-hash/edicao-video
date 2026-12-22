@@ -31,3 +31,11 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-22 — react à música do livro — formato react: vídeo original no topo (até ~meio do ecrã, limite inferior desvanecido),
+  a Rute por baixo e recortada (a cabeça fica à frente do vídeo); som limpo do vídeo original sincronizado com o clipe dela,
+  com a voz dela baixinha que sobe quando fala ou ri. A música nunca é acelerada (só conversa/intro, ~1,1–1,15×).
+  Legendas logo acima da cabeça dela; legendas do vídeo original em frase inteira; letra de música em itálico; sem legendas de "ai ai ai".
+  Nomes de pessoas mencionadas: foto redonda + @ numa etiqueta Burgundy. Máximo 1:30.
+  Título: minúsculas, alinhado à esquerda, máquina de escrever, creme sobre faixa preta com opacidade que desvanece devagar
+  (quase impercetível onde acaba); sem brilho/auréola à volta do título.
+  Livros/produtos em 3D: usar o mockup que a Rute envia (tirar o fundo), não inventar um 3D.
