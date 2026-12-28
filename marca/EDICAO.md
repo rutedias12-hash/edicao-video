@@ -31,3 +31,9 @@ corrigiu ou elogiou, para não ter de ser pedido outra vez. Em caso de conflito,
 2026-10-24 — traços tóxicos — yapping: título em Montserrat maiúsculas com a palavra principal em Sloop (sem negrito) sobreposta;
   destaques sempre em Sloop sem negrito; números grandes (Montserrat Black, Burgundy) atrás da Rute durante cada ponto;
   títulos de secção em Montserrat Regular; o vídeo começa com zoom in no gancho.
+2026-12-28 — flops de 2026 (yap) — sobre fundos de madeira clara, o Espresso não se lê: títulos, rótulos e subtítulos em cru
+  (Winter White) com auréola Espresso muito suave; só a palavra/número de destaque em Burgundy (ex.: "2026").
+  Cada ponto de uma lista tem de ter uma frase de conclusão (senão parece "fragmentado, não termino os assuntos").
+  Cortar todas as pausas acima de ~0,2 s (cortes por palavras + energia do som). Não cortar frases a meio
+  ("do que o primeiro e do que o terceiro"). O vídeo acaba exatamente no fim da última palavra.
+  Ao falar de um produto/livro dela, mostrar a imagem (capa) com um comentário curto em Sloop, com clique.
